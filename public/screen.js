@@ -17,7 +17,7 @@ var screenId=getScreenId();
 var data=null;
 var screenOptions={carId:'',carUrl:'',carName:'',carPrice:'',imageFilterColor:'all',imageFilterLabel:'',selectedImages:[],sliderImages:[],sliderMode:'all',themeId:''};
 var displaySettings={featureFontSize:18,logoDataUrl:'/assets/display/logo.png',logoWidth:120,logoPosition:'right',activeThemeId:'pearl'};
-var themeIdentity={};
+var themeIdentity={},themeTypography=normalizeTypography({});
 function activeThemeId(){return validTheme(screenOptions.themeId)}
 var imageIndex=0,techIndex=0,featureSection='interior',featurePage=0;
 var imageTimer=null,featureTimer=null,techTimer=null,badLoaded={},lastVehicleKey='',lastForceRefresh=0;
@@ -58,10 +58,15 @@ function currentImage(){var arr=images();if(!arr.length)return'';if(imageIndex<0
 function compatibleImageUrl(url,original=true){return url?'/api/image-proxy?url='+encodeURIComponent(url)+(original?'&original=1':'&preserveDimensions=1')+'&cb='+encodeURIComponent(PAGE_CACHE_BUSTER):'';}
 
 /* ---------- vehicle data ---------- */
-function semanticSpecKey(label){var n=normArabic(label),map={'سعه المحرك':'engine','المحرك':'engine','ناقل الحركه':'transmission','نوع الناقل':'transmission','الدفع':'drive','نظام الدفع':'drive','نوع الوقود':'fuel','الوقود':'fuel','عدد المقاعد':'seats','الموديل':'year','السنه':'year','نوع الهيكل':'body','الهيكل':'body','الفئه':'trim','استهلاك الوقود':'fuel economy','الضمان':'warranty','عدد السرعات':'gears','الحصان الميكانيكي':'hp','عزم نيوتن':'torque','السرعه القصوي':'max speed','عدد السلندرات':'cylinders','الطول مم':'length','العرض مم':'width','الارتفاع مم':'height','قاعده العجلات مم':'wheelbase','حجم الشنطه مم':'trunk'};return map[n]||n;}
+function semanticSpecKey(label){var n=normArabic(label),map={'سعه المحرك':'engine','المحرك':'engine','ناقل الحركه':'transmission','نوع الناقل':'transmission','الدفع':'drive','نظام الدفع':'drive','نوع الوقود':'fuel','الوقود':'fuel','عدد المقاعد':'seats','الموديل':'year','السنه':'year','نوع الهيكل':'body','الهيكل':'body','الفئه':'trim','استهلاك الوقود':'fuel economy','الضمان':'warranty','عدد السرعات':'gears','الحصان الميكانيكي':'hp','القوه بالحصان':'hp','القوه الحصانيه':'hp','القدره الحصانيه':'hp','عزم نيوتن':'torque','السرعه القصوي':'max speed','عدد السلندرات':'cylinders','الطول مم':'length','العرض مم':'width','الارتفاع مم':'height','قاعده العجلات مم':'wheelbase','حجم الشنطه مم':'trunk'};return map[n]||n;}
 function displaySpec(label,value){
  label=cleanText(label);value=cleanText(value);let key=semanticSpecKey(label);
  if(!label||!value||value==='—')return null;
+ // Normalize only count-style Arabic values, never reorder category labels (e.g. بنزين 91).
+ if(['hp','gears','seats','cylinders','transmission'].includes(key)){
+   const reversed=value.match(/^(حصان|سرعات?|مقاعد?|سلندر(?:ات)?)\s+([0-9٠-٩]+(?:[.,٫][0-9٠-٩]+)?)$/);
+   if(reversed)value=reversed[2]+' '+reversed[1];
+ }
  if(key==='engine'&&(/نيوتن|n\s*[·⋅.\/-]?\s*m\b|newton/i.test(value))){label='عزم الدوران';key='torque'}
  return [label,value,key]
 }
@@ -99,33 +104,102 @@ function featurePageCount(section){var items=featureData()[section]||[];return M
 
 /* ---------- display composition and theme identity ---------- */
 function textBox(tag,value,min,extra=''){
- return '<'+tag+' class="fit-box '+extra+'" data-min-font="'+min+'"><span class="fit-content">'+esc(value)+'</span></'+tag+'>'
+ return '<'+tag+' class="fit-box '+extra+'" dir="rtl" data-min-font="'+min+'"><span class="fit-content">'+esc(value)+'</span></'+tag+'>'
 }
 function themeCaptionStyle(cfg){
- return 'font-size:'+cfg.captionFontSize+'px;color:'+cfg.captionColor+';-webkit-text-stroke:'+cfg.captionStrokeWidth+'px '+cfg.captionStrokeColor+';paint-order:stroke fill;'
+ return 'font-size:'+cfg.captionFontSize+'px;font-family:'+esc(fontFamily(cfg.captionFont))+';color:'+cfg.captionColor+';-webkit-text-stroke:'+cfg.captionStrokeWidth+'px '+cfg.captionStrokeColor+';paint-order:stroke fill;'
 }
 function identityParts(){
  const cfg=normalizedIdentity(activeThemeId(),themeIdentity);
  return {cfg,logo:cfg.showLogo?cfg.logoDataUrl:'',caption:cfg.showCaption?cleanText(cfg.caption):''}
 }
+function identityDragAttr(kind){return ' data-identity-drag="'+kind+'"'+(previewMode?' tabindex="0" title="اسحب لتغيير الموضع"':'')}
+function identityLogo(cfg,logo){return '<img'+identityDragAttr('logo')+' draggable="false" src="'+esc(logo)+'" style="width:'+cfg.logoSize+'px" alt="شعار المناسبة">'}
+function identityCaption(cfg,caption,fit=false){return '<div'+identityDragAttr('caption')+' class="identity-caption'+(fit?' fit-box':'')+'" '+(fit?'data-min-font="10" ':'')+'style="'+themeCaptionStyle(cfg)+'">'+(fit?'<span class="fit-content">'+esc(caption)+'</span>':esc(caption))+'</div>'}
 function identityHtml(){
- const {cfg,logo,caption}=identityParts(),l=logo&&cfg.logoPosition!=='spec-header',c=caption&&cfg.captionPosition!=='spec-header';
+ const {cfg,logo,caption}=identityParts(),l=logo&&!['spec-header','custom'].includes(cfg.logoPosition),c=caption&&!['spec-header','custom'].includes(cfg.captionPosition);
  if(!l&&!c)return '';
- const img='<img src="'+esc(logo)+'" style="width:'+cfg.logoSize+'px" alt="">';
- const txt='<div class="identity-caption" style="'+themeCaptionStyle(cfg)+'">'+esc(caption)+'</div>';
+ const img=identityLogo(cfg,logo),txt=identityCaption(cfg,caption);
  if(l&&c&&cfg.logoPosition===cfg.captionPosition)return '<div class="theme-identity-layer"><div class="identity-combined position-'+cfg.logoPosition+'">'+img+txt+'</div></div>';
  return '<div class="theme-identity-layer">'+(l?'<div class="identity-logo-wrap position-'+cfg.logoPosition+'" style="width:'+cfg.logoSize+'px">'+img+'</div>':'')+(c?'<div class="identity-caption-wrap position-'+cfg.captionPosition+'">'+txt+'</div>':'')+'</div>'
 }
 function eventHeadingHtml(){
  const {cfg,logo,caption}=identityParts(),l=logo&&cfg.logoPosition==='spec-header',c=caption&&cfg.captionPosition==='spec-header';
  if(!l&&!c)return '';
- return '<div class="occasion-header">'+(l?'<img src="'+esc(logo)+'" style="width:'+cfg.logoSize+'px" alt="">':'')+(c?'<div class="identity-caption fit-box" data-min-font="12" style="'+themeCaptionStyle(cfg)+'"><span class="fit-content">'+esc(caption)+'</span></div>':'')+'</div>'
+ return '<div class="occasion-header">'+(l?identityLogo(cfg,logo):'')+(c?identityCaption(cfg,caption,true):'')+'</div>'
+}
+function freeIdentityHtml(){
+ const {cfg,logo,caption}=identityParts();
+ function item(kind,markup){return '<div class="identity-free" data-free-kind="'+kind+'" style="left:'+cfg[kind+'FreeX']+'%;top:'+cfg[kind+'FreeY']+'%">'+markup+'</div>'}
+ return (logo&&cfg.logoPosition==='custom'?item('logo',identityLogo(cfg,logo)):'')+(caption&&cfg.captionPosition==='custom'?item('caption',identityCaption(cfg,caption)):'');
+}
+function applyTypography(){
+ const cfg=normalizeTypography(themeTypography);
+ for(const role of SPEC_TEXT_ROLES){
+   const own=cfg.roles[role.id],parent=role.inherits?cfg.roles[role.inherits]:{};
+   const r={size:own.size??parent.size,color:own.color??parent.color,font:own.font??parent.font};
+   document.querySelectorAll(role.selector).forEach(el=>{
+     el.style.fontSize=r.size==null?'':r.size+'px';
+     el.style.color=r.color||'';
+     el.style.fontFamily=fontFamily(r.font||cfg.font);
+     el.dataset.specRole=role.id;
+   });
+ }
+ if(document.fonts)document.fonts.ready.then(fitText);
+}
+function clampFreePosition(element){
+ const root=document.getElementById('root'),rect=root.getBoundingClientRect(),box=element.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const x=Math.min(100-box.width/rect.width*50,Math.max(box.width/rect.width*50,parseFloat(element.style.left)||0));
+ const y=Math.min(100-box.height/rect.height*50,Math.max(box.height/rect.height*50,parseFloat(element.style.top)||0));
+ element.style.left=x+'%';element.style.top=y+'%';
+}
+function clampAllFree(){document.querySelectorAll('.identity-free').forEach(clampFreePosition)}
+let identityDrag=null;
+function bindIdentityDrag(){
+ if(!previewMode)return;
+ const root=document.getElementById('root');
+ root.classList.add('preview-editable');
+ root.onpointerdown=e=>{
+   const el=e.target.closest&&e.target.closest('[data-identity-drag]');
+   if(!el||e.button!==0)return;
+   e.preventDefault();e.stopPropagation();
+   const r=root.getBoundingClientRect(),b=el.getBoundingClientRect();
+   const node=document.createElement('div');node.className='identity-free dragging';
+   const clone=el.cloneNode(true);clone.classList.remove('fit-box');clone.removeAttribute('tabindex');
+   // Preserve the displayed source position while starting the drag.
+   if(el.tagName!=='IMG'){clone.style.width='max-content';clone.style.maxWidth='100%'}
+   node.appendChild(clone);root.appendChild(node);el.style.visibility='hidden';
+   identityDrag={kind:el.dataset.identityDrag,source:el,node,pointer:e.pointerId,root,
+      dx:e.clientX-(b.left+b.width/2),dy:e.clientY-(b.top+b.height/2)};
+   root.setPointerCapture(e.pointerId);
+   moveIdentityDrag(e);
+ };
+ root.onpointermove=e=>{if(identityDrag&&e.pointerId===identityDrag.pointer)moveIdentityDrag(e)};
+ root.onpointerup=e=>{if(identityDrag&&e.pointerId===identityDrag.pointer)endIdentityDrag(e,false)};
+ root.onpointercancel=e=>{if(identityDrag&&e.pointerId===identityDrag.pointer)endIdentityDrag(e,true)};
+}
+function moveIdentityDrag(e){
+ const d=identityDrag;if(!d)return;
+ const r=d.root.getBoundingClientRect(),x=(e.clientX-d.dx-r.left)/r.width*100,y=(e.clientY-d.dy-r.top)/r.height*100;
+ d.node.style.left=x+'%';d.node.style.top=y+'%';clampFreePosition(d.node);
+}
+function endIdentityDrag(e,cancelled){
+ const d=identityDrag;if(!d)return;
+ identityDrag=null;
+ if(d.root.hasPointerCapture(e.pointerId))d.root.releasePointerCapture(e.pointerId);
+ if(cancelled){d.node.remove();d.source.style.visibility='';return}
+ const x=parseFloat(d.node.style.left),y=parseFloat(d.node.style.top);
+ themeIdentity=normalizedIdentity(activeThemeId(),themeIdentity);
+ themeIdentity[d.kind+'Position']='custom';themeIdentity[d.kind+'FreeX']=x;themeIdentity[d.kind+'FreeY']=y;
+ window.parent.postMessage({type:'mzj-identity-moved',kind:d.kind,x,y,screenId,themeId:activeThemeId()},location.origin);
+ render();
 }
 function mzjLogoHtml(){if(!displaySettings.logoDataUrl)return'';var pos=displaySettings.logoPosition==='left'?'logo-left':'logo-right';return'<div class="brand-row '+pos+'"><img class="mzj-logo" src="'+esc(displaySettings.logoDataUrl)+'" alt="MZJ"></div>'; }
 function colorChip(row,type){var active=type==='external'&&selectedColorName()&&normArabic(row.name)===normArabic(selectedColorName());return'<span class="color-chip '+(active?'active':'')+'"><i style="background:'+esc(row.background||'#dedede')+'"></i><b>'+esc(row.name)+'</b></span>';}
 function colorsHtml(){var rows=colorRows(),parts=[];if(rows.external.length)parts.push('<div class="color-line"><span>الخارجي</span><div class="color-list">'+rows.external.map(function(r){return colorChip(r,'external');}).join('')+'</div></div>');if(rows.internal.length)parts.push('<div class="color-line"><span>الداخلي</span><div class="color-list">'+rows.internal.map(function(r){return colorChip(r,'internal');}).join('')+'</div></div>');return parts.length?'<div class="colors-ribbon"><strong>الألوان المتاحة</strong><div class="color-groups">'+parts.join('')+'</div></div>':'';}
 function art(n){return '<img class="art" alt="" src="/assets/display/'+n+'.webp">'}
-function sectionHeading(i,title){return '<h2>'+esc(title)+'</h2>'}
+function sectionHeading(i,title){return textBox('h2',title,10)}
 function resizeStage(){
  document.documentElement.style.setProperty('--scale',Math.min(innerWidth/1920,innerHeight/1080));
 }
@@ -136,10 +210,10 @@ function fitText(){
  document.querySelectorAll('.fit-box').forEach(box=>{
    const inner=box.querySelector('.fit-content');if(!inner||box.clientWidth<2||box.clientHeight<2)return;
    inner.style.fontSize='';
-   const start=parseFloat(getComputedStyle(inner).fontSize),min=Math.min(start,Number(box.dataset.minFont)||16);
+   const start=parseFloat(getComputedStyle(inner).fontSize),min=Math.min(start,box.dataset.specRole?10:(Number(box.dataset.minFont)||16));
    if(!Number.isFinite(start))return;
    let size=start;
-   while(size>min&&(inner.scrollHeight>box.clientHeight+2||inner.scrollWidth>box.clientWidth+2)){
+   while(size>min&&(inner.scrollHeight>box.clientHeight+2||inner.scrollWidth>inner.clientWidth+2)){
      size=Math.max(min,size-1);inner.style.fontSize=size+'px';
    }
  });
@@ -156,8 +230,8 @@ function render(){
  const raw=cleanText(data.title||screenOptions.carName),title=vehicleTitleParts(raw,values.trim||'');
  const price=cleanText(data.price||screenOptions.carPrice).replace(/٬/g,',').replace(/\s*(?:ر\.س|ريال سعودي|ريال|SAR)\s*$/i,'');
  const metrics=[['engine',0,'سعة المحرك'],['hp',1,'القوة بالحصان'],['transmission',2,'ناقل الحركة']];
- const major=metrics.map(([key,n,label])=>values[key]?'<div>'+art(n)+textBox('b',values[key],22,'metric-value')+'<span class="metric-label">'+label+'</span></div>':'').join('');
- const minor=[['fuel','الوقود'],['seats','المقاعد'],['body','الهيكل'],['drive','نظام الدفع']].map(([key,label],i)=>values[key]?'<div>'+art(6-i)+'<div class="minor-copy"><small>'+label+'</small>'+textBox('b',values[key],16)+'</div></div>':'').join('');
+ const major=metrics.map(([key,n,label])=>values[key]?'<div data-spec-key="'+esc(key)+'">'+art(n)+textBox('b',values[key],22,'metric-value')+textBox('span',label,10,'metric-label')+'</div>':'').join('');
+ const minor=[['fuel','الوقود'],['seats','المقاعد'],['body','الهيكل'],['drive','نظام الدفع']].map(([key,label],i)=>values[key]?'<div data-spec-key="'+esc(key)+'">'+art(6-i)+'<div class="minor-copy">'+textBox('small',label,10)+textBox('b',values[key],10)+'</div></div>':'').join('');
  const colors=colorsHtml(),eventHead=eventHeadingHtml();
  root.className='showroom-shell '+theme+(colors?' has-colors':'')+(eventHead?' has-event-heading':'');
  root.innerHTML=`
@@ -166,19 +240,19 @@ function render(){
  <nav><button id="imgPrev" aria-label="الصورة السابقة">‹</button><span id="footerImageCounter"></span><div id="showroomDots"></div><button id="imgNext" aria-label="الصورة التالية">›</button></nav>
  <div class="price">${price?'<strong class="fit-box" data-min-font="31"><span class="fit-content"><bdi>'+esc(price)+'</bdi> <span class="currency">ر.س</span></span></strong><small>السعر شامل ضريبة القيمة المضافة</small>':''}</div>
  <div class="scan"><div id="showroomQr"></div><span>تفاصيل السيارة<br>على جوالك</span></div>
- ${eventHead||'<h2 class="primary">المواصفات الرئيسية</h2>'}
+ ${eventHead||'<h2 class="primary fit-box" dir="rtl" data-min-font="10"><span class="fit-content">المواصفات الرئيسية</span></h2>'}
  <section class="major">${major}</section><section class="minor">${minor}</section>
- <div class="warranty">${values.warranty?art(7)+'<b>الضمان</b>'+textBox('span',values.warranty,16):''}</div>
- <div id="techSlot">${techHtml()}</div><div id="featureSlot">${featuresHtml()}</div>${colors}`;
- applyDisplaySettings();bindRendered();updateImageOnly();renderQr();startImageLoop();startFeatureLoop();requestAnimationFrame(fitText);
+ <div class="warranty">${values.warranty?art(7)+textBox('b','الضمان',10)+textBox('span',values.warranty,10):''}</div>
+ <div id="techSlot">${techHtml()}</div><div id="featureSlot">${featuresHtml()}</div>${colors}${freeIdentityHtml()}`;
+ applyDisplaySettings();applyTypography();bindRendered();bindIdentityDrag();updateImageOnly();renderQr();startImageLoop();startFeatureLoop();requestAnimationFrame(()=>{fitText();clampAllFree()});
 }
-if(document.fonts)document.fonts.ready.then(fitText);
+if(document.fonts)document.fonts.ready.then(()=>{fitText();clampAllFree()});
 function techHtml(){
   var groups=technicalGroups();if(!groups.length)return'';if(techIndex>=groups.length)techIndex=0;
   var g=groups[techIndex],cols=Math.max(1,Math.min(g.items.length,5));
   return'<section class="info-section tech-section">'+sectionHeading('02','المواصفات الفنية')+
     '<div class="tech-section-body"><div class="tech-nav-row"><div class="tech-tabs">'+groups.map(function(x,i){return'<button type="button" class="tech-tab '+(i===techIndex?'active':'')+'" data-tech="'+i+'"><span>'+esc(x.title)+'</span></button>';}).join('')+'</div></div>'+
-    '<div class="tech-grid" style="--tech-cols:'+cols+'">'+g.items.map(function(x,i){return'<div class="tech-item" data-order="'+(i+1)+'"><div class="tech-copy">'+textBox('small',x[0],15)+textBox('strong',x[1],17)+'</div></div>';}).join('')+'</div></div></section>';
+    '<div class="tech-grid" style="--tech-cols:'+cols+'">'+g.items.map(function(x,i){return'<div class="tech-item" data-spec-key="'+esc(x[2])+'" data-order="'+(i+1)+'"><div class="tech-copy">'+textBox('small',x[0],15)+textBox('strong',x[1],17)+'</div></div>';}).join('')+'</div></div></section>';
 }
 function pagerHtml(total){if(total<=1)return'<div class="feature-pager"><strong>1 / 1</strong></div>';return'<div class="feature-pager"><button type="button" class="feature-page-btn" data-step="-1" aria-label="الصفحة السابقة">‹</button><strong>'+(featurePage+1)+' / '+total+'</strong><button type="button" class="feature-page-btn" data-step="1" aria-label="الصفحة التالية">›</button></div>';}
 function featuresHtml(){
@@ -230,30 +304,32 @@ function advanceFeatures(){var valid=validFeatureSections();if(!valid.length)ret
 function startFeatureLoop(){if(validFeatureSections().length)featureTimer=setInterval(advanceFeatures,8000);if(technicalGroups().length>1)techTimer=setInterval(function(){techIndex=(techIndex+1)%technicalGroups().length;updateTech();},12000);}
 function restartFeatureLoop(){stopFeatureLoop();startFeatureLoop();}
 function moveFeaturePage(step){var pages=featurePageCount(featureSection);featurePage=(featurePage+step+pages)%pages;updateFeatures();restartFeatureLoop();}
-function updateTech(){var slot=document.getElementById('techSlot');if(slot){slot.innerHTML=techHtml();bindTechTabs();requestAnimationFrame(fitText);}}
-function updateFeatures(){var slot=document.getElementById('featureSlot');if(slot){slot.innerHTML=featuresHtml();bindFeatureTabs();bindFeaturePager();requestAnimationFrame(fitText);}}
+function updateTech(){var slot=document.getElementById('techSlot');if(slot){slot.innerHTML=techHtml();applyTypography();bindTechTabs();requestAnimationFrame(fitText);}}
+function updateFeatures(){var slot=document.getElementById('featureSlot');if(slot){slot.innerHTML=featuresHtml();applyTypography();bindFeatureTabs();bindFeaturePager();requestAnimationFrame(fitText);}}
 function bindTechTabs(){const active=document.querySelectorAll('.tech-tab.active')[0];if(active&&active.parentElement){const row=active.parentElement;const a=active.getBoundingClientRect(),r=row.getBoundingClientRect();if(a.left<r.left||a.right>r.right)row.scrollLeft+=a.left+a.width/2-r.left-r.width/2;}Array.prototype.slice.call(document.querySelectorAll('.tech-tab')).forEach(function(btn){btn.onclick=function(e){e.stopPropagation();techIndex=parseInt(btn.getAttribute('data-tech')||'0',10)||0;updateTech();};});}
 function bindFeatureTabs(){Array.prototype.slice.call(document.querySelectorAll('.feature-tab')).forEach(function(btn){btn.onclick=function(e){e.stopPropagation();featureSection=btn.getAttribute('data-section')||featureSection;featurePage=0;updateFeatures();restartFeatureLoop();};});}
 function bindFeaturePager(){Array.prototype.slice.call(document.querySelectorAll('.feature-page-btn')).forEach(function(btn){btn.onclick=function(e){e.stopPropagation();moveFeaturePage(parseInt(btn.getAttribute('data-step')||'0',10)||0);};});}
-function bindRendered(){bindTechTabs();bindFeatureTabs();bindFeaturePager();var prev=document.getElementById('imgPrev'),next=document.getElementById('imgNext');if(prev)prev.onclick=function(){moveImage(-1);};if(next)next.onclick=function(){moveImage(1);};var img=document.getElementById('showroomCarImage');if(img){img.onload=function(){fitOriginalPhoto(this);};img.onerror=function(){handleImageError(this);};}}
+function bindRendered(){document.querySelectorAll('.identity-free img').forEach(img=>{img.onload=()=>clampFreePosition(img.parentElement)});bindTechTabs();bindFeatureTabs();bindFeaturePager();var prev=document.getElementById('imgPrev'),next=document.getElementById('imgNext');if(prev)prev.onclick=function(){moveImage(-1);};if(next)next.onclick=function(){moveImage(1);};var img=document.getElementById('showroomCarImage');if(img){img.onload=function(){fitOriginalPhoto(this);};img.onerror=function(){handleImageError(this);};}}
 
 /* ---------- data loading ---------- */
 function cacheKey(){return screenOptions.carId?hash('id:'+screenOptions.carId):hash(screenOptions.carUrl);}
 async function fetchFresh(){var identifier=screenOptions.carId||screenOptions.carUrl,requestedKey=lastVehicleKey;if(!identifier)throw new Error('لا يوجد ID للسيارة');var r=await fetch('/api/read-car?id='+encodeURIComponent(identifier)+'&_='+Date.now(),{cache:'no-store'}),d=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(d.error||'تعذر قراءة بيانات السيارة');if(screenOptions.carId&&String(d.id||'')!==String(screenOptions.carId))throw new Error('بيانات السيارة لا تطابق ID الشاشة');if(screenOptions.carUrl&&d.carUrl&&normUrl(d.carUrl)!==normUrl(screenOptions.carUrl))throw new Error('بيانات السيارة لا تطابق رابط الشاشة');if(requestedKey!==lastVehicleKey)return;data=d;imageIndex=0;techIndex=0;featureSection='interior';featurePage=0;badLoaded={};render();db.collection('showroom_car_cache').doc(cacheKey()).set(d,{merge:true}).catch(function(){});return d;}
 async function loadCar(){var requestedKey=lastVehicleKey;try{await fetchFresh();return;}catch(freshError){if(requestedKey!==lastVehicleKey)return;try{var doc=await db.collection('showroom_car_cache').doc(cacheKey()).get(),cached=doc.exists?(doc.data()||{}):null;if(requestedKey!==lastVehicleKey)return;if(cached&&(!screenOptions.carId||String(cached.id||'')===String(screenOptions.carId))&&(!screenOptions.carUrl||!cached.carUrl||normUrl(cached.carUrl)===normUrl(screenOptions.carUrl))){data=cached;imageIndex=0;techIndex=0;featureSection='interior';featurePage=0;badLoaded={};render();return;}}catch(ignore){}empty('تعذر تحميل بيانات نفس السيارة وسيتم إعادة المحاولة تلقائيًا');}}
-function start(){db.collection('showroom_screens').doc(screenId).onSnapshot(function(doc){if(!doc.exists){lastVehicleKey='';data=null;empty();return;}var s=doc.data()||{};if(!s.carId&&!s.carUrl){lastVehicleKey='';data=null;empty();return;}screenOptions.carId=String(s.carId||'');screenOptions.carUrl=String(s.carUrl||'');screenOptions.carName=String(s.carName||'');screenOptions.carPrice=String(s.carPrice||'');screenOptions.themeId=validTheme(s.themeId);themeIdentity=normalizedIdentity(screenOptions.themeId,s.screenIdentity||{});screenOptions.imageFilterColor=s.imageFilterColor||'all';screenOptions.imageFilterLabel=s.imageFilterLabel||'';screenOptions.selectedImages=Array.isArray(s.selectedImages)?s.selectedImages:[];screenOptions.sliderImages=Array.isArray(s.sliderImages)?s.sliderImages:screenOptions.selectedImages;screenOptions.sliderMode=s.sliderMode||(screenOptions.sliderImages.length?'manual':'all');var refreshToken=Number(s.forceRefresh||0),vehicleKey=screenOptions.carId||normUrl(screenOptions.carUrl),carChanged=vehicleKey!==lastVehicleKey,forced=refreshToken!==lastForceRefresh;lastVehicleKey=vehicleKey;lastForceRefresh=refreshToken;if(carChanged||!data){data=null;empty('جاري تحميل السيارة...');loadCar();}else if(forced)fetchFresh().catch(function(){render();});else{imageIndex=0;render();}},function(){empty('جاري الاتصال وإعادة التحميل تلقائيًا');});}
+function start(){db.collection('showroom_screens').doc(screenId).onSnapshot(function(doc){if(!doc.exists){lastVehicleKey='';data=null;empty();return;}var s=doc.data()||{};if(!s.carId&&!s.carUrl){lastVehicleKey='';data=null;empty();return;}screenOptions.carId=String(s.carId||'');screenOptions.carUrl=String(s.carUrl||'');screenOptions.carName=String(s.carName||'');screenOptions.carPrice=String(s.carPrice||'');screenOptions.themeId=validTheme(s.themeId);themeIdentity=normalizedIdentity(screenOptions.themeId,s.screenIdentity||{});themeTypography=normalizeTypography(s.themeTypography&&s.themeTypography[screenOptions.themeId]||{});screenOptions.imageFilterColor=s.imageFilterColor||'all';screenOptions.imageFilterLabel=s.imageFilterLabel||'';screenOptions.selectedImages=Array.isArray(s.selectedImages)?s.selectedImages:[];screenOptions.sliderImages=Array.isArray(s.sliderImages)?s.sliderImages:screenOptions.selectedImages;screenOptions.sliderMode=s.sliderMode||(screenOptions.sliderImages.length?'manual':'all');var refreshToken=Number(s.forceRefresh||0),vehicleKey=screenOptions.carId||normUrl(screenOptions.carUrl),carChanged=vehicleKey!==lastVehicleKey,forced=refreshToken!==lastForceRefresh;lastVehicleKey=vehicleKey;lastForceRefresh=refreshToken;if(carChanged||!data){data=null;empty('جاري تحميل السيارة...');loadCar();}else if(forced)fetchFresh().catch(function(){render();});else{imageIndex=0;render();}},function(){empty('جاري الاتصال وإعادة التحميل تلقائيًا');});}
 
 if(previewMode){
  window.addEventListener('message',event=>{
    if(event.origin!==location.origin||event.source!==window.parent||!event.data||event.data.type!=='mzj-preview-state')return;
+   if(identityDrag)return;
    const m=event.data;
    const oldKey=data&&(data.id||data.carUrl);
    const newKey=m.vehicle&&(m.vehicle.id||m.vehicle.carUrl);
-   data=m.vehicle||null;
+   data=m.vehicle||{title:'لا توجد سيارة مختارة',images:[]};
    displaySettings=Object.assign({},displaySettings,m.display||{});
    screenOptions=Object.assign({},screenOptions,m.screen||{});
    screenOptions.themeId=validTheme(screenOptions.themeId);
    themeIdentity=normalizedIdentity(screenOptions.themeId,m.identity||{});
+   themeTypography=normalizeTypography(m.typography||{});
    if(oldKey!==newKey){imageIndex=0;techIndex=0;featureSection='interior';featurePage=0;badLoaded={}}
    render();
  });

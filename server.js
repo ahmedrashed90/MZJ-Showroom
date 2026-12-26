@@ -18,6 +18,7 @@ const types = {
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml; charset=utf-8',
   '.ttf': 'font/ttf',
+  '.woff2': 'font/woff2',
   '.ico': 'image/x-icon'
 };
 

@@ -16,8 +16,8 @@
     })();
   </script>
   <title>إدارة شاشات المعرض | MZJ Showroom</title>
-  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv70='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
-<script src="/themes.js?v=70"></script></head>
+  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv71='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
+<script src="/themes.js?v=71"></script><link rel="stylesheet" href="/assets/fonts/fonts.css?v=71"></head>
 <body>
   <div id="login" class="login hidden">
     <div>
@@ -47,6 +47,7 @@
       <nav class="pane-tabs" aria-label="الإعدادات">
         <button data-tab="vehicle" aria-selected="false" onclick="showPane('vehicle')">السيارة والصور</button>
         <button data-tab="theme" aria-selected="true" onclick="showPane('theme')">الثيم</button>
+        <button data-tab="typography" aria-selected="false" onclick="showPane('typography')">تنسيق المواصفات</button>
         <button data-tab="identity" aria-selected="false" onclick="showPane('identity')">هوية المناسبة</button>
         <button data-tab="general" aria-selected="false" onclick="showPane('general')">إعدادات عامة</button>
       </nav>
@@ -70,10 +71,26 @@
       <div data-pane="theme" id="themeSection" class="pane">
         <div class="pane-head"><h3>تصميم الشاشة <b id="themeScreenCode"></b></h3><p>اختيار مستقل لكل شاشة.</p></div>
         <div id="themePicker" class="theme-picker"></div>
-        <button class="btn primary full" onclick="saveSelectedTheme()">حفظ تصميم الشاشة</button>
+        <div class="design-save-buttons"><button class="btn primary" onclick="saveSelectedTheme()">حفظ للشاشة الحالية</button><button class="btn" onclick="saveSelectedTheme(true)">تطبيق على كل الشاشات</button></div>
+      </div>
+      <div data-pane="typography" class="pane hidden">
+        <div class="pane-head"><h3>تنسيق لوحة المواصفات</h3><p>مخصص للثيم والشاشة المحددة. عاين النتيجة قبل الحفظ.</p></div>
+        <div class="type-editor">
+          <label>الخط الافتراضي لكل المواصفات<select id="specDefaultFont" onchange="updateSpecFont(this.value)"></select></label>
+          <div class="type-role-head"><label>اختر العنصر المراد تنسيقه<select id="specRole" onchange="selectSpecRole(this.value)"></select></label><span id="specCustomizedCount" class="badge"></span></div>
+          <div class="type-fields">
+            <label>حجم الخط (px)<input id="specRoleSize" type="number" placeholder="افتراضي" onchange="updateSpecRole('size',this.value)"></label>
+            <label>نوع الخط<select id="specRoleFont" onchange="updateSpecRole('font',this.value)"></select></label>
+            <label>لون الخط<div class="theme-color-control"><input id="specRoleColor" type="color" oninput="updateSpecRole('color',this.value)"><input id="specRoleColorHex" placeholder="لون الثيم" type="text" maxlength="7" onchange="updateSpecRole('color',this.value)"></div></label>
+            <button class="btn small" onclick="updateSpecRole('color','')">استخدام لون الثيم</button>
+          </div>
+          <small id="specRoleHint"></small>
+          <div class="type-reset"><button class="btn small" onclick="resetSpecRole()">إعادة ضبط العنصر</button><button class="btn small" onclick="resetTypography()">إعادة ضبط كل الخطوط</button></div>
+        </div>
+        <div class="design-save-buttons"><button class="btn primary" onclick="saveSelectedTheme()">حفظ للشاشة الحالية</button><button class="btn" onclick="saveSelectedTheme(true)">تطبيق على كل الشاشات</button></div>
       </div>
       <div data-pane="identity" class="pane hidden">
-        <div class="pane-head"><h3 id="themeConfigTitle">هوية المناسبة</h3><p>الشعار والنص المخصصان لهذه الشاشة في أي ثيم.</p></div>
+        <div class="pane-head"><h3 id="themeConfigTitle">هوية المناسبة</h3><p>اسحب الشعار والعبارة كلًّا على حدة داخل المعاينة لتحديد مكانهما بحرية.</p></div>
                         <div class="theme-config-fields">
                   <div class="theme-control-card theme-logo-field">
                     <span class="field-title">شعار المناسبة</span><label class="checkline"><input id="showLogo" type="checkbox" onchange="updateThemeVisibility('showLogo',this.checked)"> إظهار الشعار</label>
@@ -85,12 +102,12 @@
 
                   <label class="theme-control-card theme-size-field"><span class="field-title">حجم الشعار</span><div class="theme-size-control"><input id="themeLogoSize" type="range" min="60" max="320" step="5" oninput="updateThemeLogoSize(this.value)"><b id="themeLogoSizeView">120px</b></div></label>
 
-                  <label class="theme-control-card theme-size-field"><span class="field-title">حجم خط الكتابة</span><div class="theme-size-control"><input id="themeCaptionFontSize" type="range" min="10" max="72" step="1" oninput="updateThemeCaptionFontSize(this.value)"><b id="themeCaptionFontSizeView">16px</b></div></label>
+                  <label class="theme-control-card"><span class="field-title">نوع خط الكتابة</span><select id="captionFont" onchange="updateCaptionFont(this.value)"></select></label><label class="theme-control-card theme-size-field"><span class="field-title">حجم خط الكتابة</span><div class="theme-size-control"><input id="themeCaptionFontSize" type="range" min="10" max="72" step="1" oninput="updateThemeCaptionFontSize(this.value)"><b id="themeCaptionFontSizeView">16px</b></div></label>
 
                   <label class="theme-control-card theme-position-card">
                     <span class="field-title">مكان شعار المناسبة</span>
                     <select id="themeLogoPosition" class="theme-position-select" onchange="updateThemeLogoPosition(this.value)">
-                      <option value="spec-header">أعلى المواصفات (خارج الصورة)</option><option value="top-right">أعلى يمين</option>
+                      <option value="custom">موضع حر · سحب وإفلات</option><option value="spec-header">أعلى المواصفات (خارج الصورة)</option><option value="top-right">أعلى يمين</option>
                       <option value="top-center">أعلى المنتصف</option>
                       <option value="top-left">أعلى يسار</option>
                       <option value="middle-right">منتصف يمين</option>
@@ -100,12 +117,15 @@
                       <option value="bottom-center">أسفل المنتصف</option>
                       <option value="bottom-left">أسفل يسار</option>
                     </select>
-                  </label>
+                  </label><div id="logoFreeFields" class="free-fields hidden">
+ <label>الموضع الأفقي %<input type="number" min="0" max="100" step=".1" id="logoFreeX" onchange="updateFreePosition('logo',this.value,document.getElementById('logoFreeY').value)"></label>
+ <label>الموضع الرأسي %<input type="number" min="0" max="100" step=".1" id="logoFreeY" onchange="updateFreePosition('logo',document.getElementById('logoFreeX').value,this.value)"></label>
+ </div>
 
                   <label class="theme-control-card theme-position-card">
                     <span class="field-title">مكان النص الإضافي</span>
                     <select id="themeCaptionPosition" class="theme-position-select" onchange="updateThemeCaptionPosition(this.value)">
-                      <option value="spec-header">أعلى المواصفات (خارج الصورة)</option><option value="top-right">أعلى يمين</option>
+                      <option value="custom">موضع حر · سحب وإفلات</option><option value="spec-header">أعلى المواصفات (خارج الصورة)</option><option value="top-right">أعلى يمين</option>
                       <option value="top-center">أعلى المنتصف</option>
                       <option value="top-left">أعلى يسار</option>
                       <option value="middle-right">منتصف يمين</option>
@@ -115,7 +135,10 @@
                       <option value="bottom-center">أسفل المنتصف</option>
                       <option value="bottom-left">أسفل يسار</option>
                     </select>
-                  </label>
+                  </label><div id="captionFreeFields" class="free-fields hidden">
+ <label>الموضع الأفقي %<input type="number" min="0" max="100" step=".1" id="captionFreeX" onchange="updateFreePosition('caption',this.value,document.getElementById('captionFreeY').value)"></label>
+ <label>الموضع الرأسي %<input type="number" min="0" max="100" step=".1" id="captionFreeY" onchange="updateFreePosition('caption',document.getElementById('captionFreeX').value,this.value)"></label>
+ </div>
 
                   <div class="theme-control-card theme-color-field">
                     <span class="field-title">لون الكتابة</span>
@@ -131,7 +154,7 @@
 
                 </div>
 
-        <button class="btn primary full" onclick="saveSelectedTheme()">حفظ هوية الشاشة</button>
+        <div class="design-save-buttons"><button class="btn primary" onclick="saveSelectedTheme()">حفظ للشاشة الحالية</button><button class="btn" onclick="saveSelectedTheme(true)">تطبيق على كل الشاشات</button></div>
       </div>
       <div data-pane="general" id="displaySettings" class="pane hidden">
         <div class="pane-head"><h3>الشعار وحجم خط المواصفات</h3><p>تُطبّق الإعدادات العامة على كل الشاشات.</p></div>
@@ -149,7 +172,7 @@
     </section>
     <section class="preview-column">
       <div class="panel preview-panel">
-        <div class="preview-head"><div><h2>معاينة الشاشة <b id="previewScreenCode">A1</b></h2><small>معاينة مباشرة قبل الحفظ، 16:9</small></div><span id="previewDraftNotice" class="draft-badge hidden">تغييرات غير محفوظة</span></div>
+        <div class="preview-head"><div><h2>معاينة الشاشة <b id="previewScreenCode">A1</b></h2><small>معاينة مباشرة · اسحب شعار المناسبة والعبارة لتحريكهما</small></div><span id="previewDraftNotice" class="draft-badge hidden">تغييرات غير محفوظة</span></div>
         <div class="preview-frame-wrap"><iframe id="screenPreview" title="معاينة شاشة العرض"></iframe></div>
         <div class="preview-footer"><button class="btn small" onclick="refreshPreviewFrame()">↻ تحديث المعاينة</button><button class="btn primary" onclick="openSelectedScreen()">فتح الشاشة المحفوظة ↗</button></div>
       </div>
@@ -166,7 +189,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script>
-    document.write('<script src="/firebase-config.js?mzjv70='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
+    document.write('<script src="/firebase-config.js?mzjv71='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
   </script>
-<script>document.write('<script src="/dashboard.js?mzjv70='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');</script>
+<script>document.write('<script src="/dashboard.js?mzjv71='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');</script>
 </body></html>
