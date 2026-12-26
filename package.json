@@ -1,11 +1,12 @@
 {
   "name": "mzj-showroom-five-themes",
-  "version": "69.0.0",
+  "version": "70.0.0",
   "private": true,
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "test": "node tests/offline.cjs && node tests/image-proxy.cjs"
   },
   "dependencies": {
     "sharp": "^0.34.3"

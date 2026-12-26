@@ -16,9 +16,9 @@
     })();
   </script>
   <title>إدارة شاشات المعرض | MZJ Showroom</title>
-  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv69='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
-<script src="/themes.js?v=69"></script></head>
-<body class="dashboard-control-body">
+  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv70='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
+<script src="/themes.js?v=70"></script></head>
+<body>
   <div id="login" class="login hidden">
     <div>
       <div class="login-logo">MZJ</div>
@@ -31,97 +31,66 @@
     </div>
   </div>
 
-  <div id="app" class="app dashboard-control-app hidden">
-    <aside class="side dashboard-side">
-      <div class="brand-block">
-        <div class="brand">MZJ</div>
-        <div class="brand-sub">شاشات المعرض<br><span>SHOWROOM CONTROL</span></div>
-      </div>
-      <nav class="nav">
-        <a class="active"><span>▣</span> إدارة الشاشات</a>
-        <a href="#themeSection"><span>◈</span> تصميم العرض</a>
-        <a href="#displaySettings"><span>⚙</span> إعدادات العرض</a>
-        <span class="nav-sep"></span>
-        <a onclick="logout()"><span>⇱</span> تسجيل الخروج</a>
+<main id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand-block"><img src="/assets/display/logo.png" alt="MZJ"><div><h1>إدارة شاشات المعرض</h1><small>لوحة التحكم</small></div></div>
+    <div class="user"><span id="avatar">M</span><div id="userName">MZJ Admin</div><button class="btn" onclick="logout()">خروج</button></div>
+  </header>
+  <section class="screen-overview">
+    <div class="overview-head"><h2>شاشات العرض</h2><div class="metrics"><span><b id="activeCount">0</b> شاشات مرتبطة</span><span><b id="stockCount">0</b> سيارة متاحة</span><span>آخر تحديث <b id="lastSync">--</b></span></div><button class="btn small" onclick="loadStock(true)">↻ تحديث السيارات</button></div>
+    <div id="screenTabs" class="screen-tabs"></div>
+  </section>
+  <div id="statusMsg" class="status-msg hidden" role="status"></div>
+  <div class="workspace">
+    <section class="panel controls">
+      <div class="control-panel-head"><div><small>الشاشة المحددة</small><h2 id="selectedScreenTitle">A1</h2></div><span id="selectedScreenStatus" class="badge empty">فارغة</span></div>
+      <nav class="pane-tabs" aria-label="الإعدادات">
+        <button data-tab="vehicle" aria-selected="false" onclick="showPane('vehicle')">السيارة والصور</button>
+        <button data-tab="theme" aria-selected="true" onclick="showPane('theme')">الثيم</button>
+        <button data-tab="identity" aria-selected="false" onclick="showPane('identity')">هوية المناسبة</button>
+        <button data-tab="general" aria-selected="false" onclick="showPane('general')">إعدادات عامة</button>
       </nav>
-      <div class="side-footer">MZJ CARS<br><small>إدارة شاشات العرض</small></div>
-    </aside>
-
-    <main class="main dashboard-control-main">
-      <header class="dashboard-header">
-        <div class="page-title dashboard-title">
-          <div class="title-icon">▣</div>
-          <div><span class="eyebrow">MZJ SHOWROOM</span><h1>لوحة تحكم شاشات العرض</h1><div class="subtitle">اختر الشاشة والسيارة والتصميم وشاهد النتيجة قبل الحفظ.</div></div>
-        </div>
-        <div class="user dashboard-user"><div><small>مدير النظام</small><div class="user-name" id="userName">MZJ Admin</div></div><div class="avatar" id="avatar">M</div></div>
-      </header>
-
-      <section class="dashboard-overview">
-        <div class="overview-card"><span class="overview-icon">▣</span><div><small>الشاشات المرتبطة</small><strong id="activeCount">0</strong><em>شاشة</em></div></div>
-        <div class="overview-card"><span class="overview-icon">🚘</span><div><small>السيارات المتاحة</small><strong id="stockCount">0</strong><em>سيارة</em></div></div>
-        <div class="overview-card wide"><span class="overview-icon">◷</span><div><small>آخر تحديث</small><strong id="lastSync">--</strong><em>من مصدر السيارات</em></div></div>
-        <div class="overview-actions"><button class="btn" onclick="loadStock(true)">↻ تحديث السيارات</button><button class="btn primary" onclick="openSelectedScreen()">فتح الشاشة ↗</button></div>
-      </section>
-
-      <div id="statusMsg" class="status-msg hidden"></div>
-
-      <section class="showroom-control-grid">
-        <aside class="panel screen-rail-panel">
-          <div class="rail-head"><div><span class="eyebrow">الشاشات</span><h3>اختر الشاشة</h3></div><button class="rail-refresh" onclick="refreshSelectedScreen()" title="تحديث الشاشة">↻</button></div>
-          <div id="screenTabs" class="screen-tabs screen-tabs-vertical"></div>
-          <button class="btn full" onclick="openSelectedScreen()">فتح صفحة العرض ↗</button>
-        </aside>
-
-        <section class="dashboard-center-column">
-          <div class="panel live-preview-panel premium-preview-panel">
-            <div class="preview-head">
-              <div><span class="eyebrow">LIVE PREVIEW</span><h3>المعاينة المباشرة</h3><div class="subtitle">العرض المحفوظ للشاشة المحددة.</div></div>
-              <div class="preview-screen-pill"><i></i><span>الشاشة</span><b id="previewScreenCode">A1</b></div>
-            </div>
-            <div class="preview-device-shell">
-              <div class="preview-device-camera"></div>
-              <div class="preview-frame-wrap"><iframe id="screenPreview" title="معاينة شاشة المعرض"></iframe><div id="previewDraftNotice" class="preview-draft-notice hidden">يوجد اختيار غير محفوظ — احفظ التغييرات لمشاهدتها هنا.</div></div>
-            </div>
-            <div class="preview-footer"><span>عرض أفقي · 16:9</span><div class="preview-actions"><button class="btn small" onclick="refreshPreviewFrame()">↻ تحديث المعاينة</button><button class="btn small" onclick="openSelectedScreen()">ملء الشاشة ↗</button></div></div>
+      <div data-pane="vehicle" class="pane hidden">
+                  <div class="control-block">
+            <label class="control-label">اختيار السيارة</label>
+            <div class="vehicle-search-wrap"><input id="vehicleSearch" class="vehicle-search" placeholder="ابحث باسم السيارة أو الموديل..." oninput="renderVehicleResults()" onfocus="renderVehicleResults()"><button class="btn small" onclick="loadStock(true)">↻</button></div>
+            <div id="vehicleResults" class="vehicle-results"></div>
           </div>
 
-          <div id="themeSection" class="panel theme-selector-panel premium-theme-panel">
-<div class="theme-selector-head"><div><h3>تصميم الشاشة <b id="themeScreenCode"></b></h3><div class="subtitle">الحفظ هنا يغيّر مظهر الشاشة المحددة فقط، حتى لو كانت فارغة.</div></div><button class="btn primary" onclick="saveSelectedTheme()">حفظ تصميم الشاشة</button></div>
-            <div id="themePicker" class="theme-picker theme-picker-rich"></div>
-<div class="localfont"><label for="localFont">حجم خط المواصفات لهذه الشاشة</label><select id="localFont" onchange="currentThemeConfig().font=Number(this.value);draftDirty=true;toggleDraftNotice(true)"><option value="0">اتباع الإعداد العام</option><option value="12">12 px</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px</option><option value="16">16 px</option><option value="17">17 px</option><option value="18">18 px</option><option value="19">19 px</option><option value="20">20 px</option><option value="21">21 px</option><option value="22">22 px</option><option value="23">23 px</option><option value="24">24 px</option><option value="25">25 px</option><option value="26">26 px</option></select></div>            <div id="themeIdentityConfig" class="theme-identity-config">
-              <div class="theme-identity-head">
-                <div class="theme-config-copy">
-                  <span class="eyebrow">هوية الشاشة داخل الصورة</span>
-                  <h4 id="themeConfigTitle">هوية الشاشة</h4>
-                  <p>اضبط الشعار والنص وألوانه من مكان واحد. المعاينة هنا توضّح ظهور النص على الخلفيات الفاتحة والغامقة قبل الحفظ.</p>
-                </div>
-<div class="theme-identity-badge">إعدادات خاصة بالشاشة المحددة</div>
-              </div>
+          <div id="selectedVehicleCard" class="selected-vehicle-card empty"><div>لم يتم اختيار سيارة لهذه الشاشة.</div></div>
 
-              <div class="theme-identity-workspace">
-                <div class="theme-preview-column">
-                  <div class="theme-preview-column-head"><span>معاينة الهوية</span><small>موضع الشعار والكتابة داخل الصورة</small></div>
-                  <div id="themeLogoPreview" class="theme-logo-preview"></div>
-                  <div class="theme-preview-note">يمكن تغيير لون إطار الكتابة وسمكه.</div>
-                </div>
+          <div id="vehicleControls" class="vehicle-controls hidden">
+            <div class="control-block"><label class="control-label">صور العرض حسب اللون</label><select id="colorSelect" class="filter full-control" onchange="changeColorFilter()"><option value="all">كل صور السيارة</option></select><div id="colorChips" class="dashboard-color-chips"></div></div>
+            <div class="control-block image-picker-block"><div class="control-label-row"><label class="control-label">الصور المختارة يدويًا</label><button class="link-btn" onclick="clearImageSelection()">استخدام الصور تلقائيًا</button></div><div id="imagePicker" class="dashboard-image-picker"></div></div>
+            <div class="save-screen-actions"><button class="btn primary" onclick="saveSelectedScreen()">حفظ وتطبيق على الشاشة</button><button class="btn" onclick="reloadSelectedVehicle()">إعادة قراءة السيارة</button></div>
+          </div>
 
-                <div class="theme-config-fields">
+        <button class="btn full" onclick="refreshSelectedScreen()">تحديث بيانات الشاشة المرتبطة</button>
+      </div>
+      <div data-pane="theme" id="themeSection" class="pane">
+        <div class="pane-head"><h3>تصميم الشاشة <b id="themeScreenCode"></b></h3><p>اختيار مستقل لكل شاشة.</p></div>
+        <div id="themePicker" class="theme-picker"></div>
+        <button class="btn primary full" onclick="saveSelectedTheme()">حفظ تصميم الشاشة</button>
+      </div>
+      <div data-pane="identity" class="pane hidden">
+        <div class="pane-head"><h3 id="themeConfigTitle">هوية المناسبة</h3><p>الشعار والنص المخصصان لهذه الشاشة في أي ثيم.</p></div>
+                        <div class="theme-config-fields">
                   <div class="theme-control-card theme-logo-field">
-                    <span class="field-title">شعار المناسبة</span>
+                    <span class="field-title">شعار المناسبة</span><label class="checkline"><input id="showLogo" type="checkbox" onchange="updateThemeVisibility('showLogo',this.checked)"> إظهار الشعار</label>
                     <input id="themeLogoFile" class="hidden" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="chooseThemeLogo(this)">
-                    <div class="theme-logo-actions"><button class="btn small primary" type="button" onclick="document.getElementById('themeLogoFile').click()">اختيار / تغيير الشعار</button><button class="btn small" type="button" onclick="removeThemeLogo()">إزالة الشعار</button></div>
+                    <div id="occasionLogoPreview" class="logo-preview"></div><div class="theme-logo-actions"><button class="btn small primary" type="button" onclick="document.getElementById('themeLogoFile').click()">اختيار / تغيير الشعار</button><button class="btn small" type="button" onclick="removeThemeLogo()">إزالة الشعار</button></div>
                   </div>
 
-                  <label class="theme-control-card theme-text-field"><span class="field-title">النص الإضافي</span><input id="themeCaptionInput" type="text" maxlength="80" oninput="updateThemeCaption(this.value)" placeholder="اكتب النص الذي يظهر تحت الشعار"></label>
+                  <div class="theme-control-card theme-text-field"><label class="checkline"><input id="showCaption" type="checkbox" onchange="updateThemeVisibility('showCaption',this.checked)"> إظهار الكتابة</label><label><span class="field-title">النص الإضافي</span><input id="themeCaptionInput" type="text" maxlength="160" oninput="updateThemeCaption(this.value)" placeholder="اكتب العبارة المطلوبة أو اتركها فارغة"></label></div>
 
-                  <label class="theme-control-card theme-size-field"><span class="field-title">حجم الشعار</span><div class="theme-size-control"><input id="themeLogoSize" type="range" min="60" max="260" step="5" oninput="updateThemeLogoSize(this.value)"><b id="themeLogoSizeView">120px</b></div></label>
+                  <label class="theme-control-card theme-size-field"><span class="field-title">حجم الشعار</span><div class="theme-size-control"><input id="themeLogoSize" type="range" min="60" max="320" step="5" oninput="updateThemeLogoSize(this.value)"><b id="themeLogoSizeView">120px</b></div></label>
 
-                  <label class="theme-control-card theme-size-field"><span class="field-title">حجم خط الكتابة</span><div class="theme-size-control"><input id="themeCaptionFontSize" type="range" min="10" max="40" step="1" oninput="updateThemeCaptionFontSize(this.value)"><b id="themeCaptionFontSizeView">16px</b></div></label>
+                  <label class="theme-control-card theme-size-field"><span class="field-title">حجم خط الكتابة</span><div class="theme-size-control"><input id="themeCaptionFontSize" type="range" min="10" max="72" step="1" oninput="updateThemeCaptionFontSize(this.value)"><b id="themeCaptionFontSizeView">16px</b></div></label>
 
                   <label class="theme-control-card theme-position-card">
                     <span class="field-title">مكان شعار المناسبة</span>
                     <select id="themeLogoPosition" class="theme-position-select" onchange="updateThemeLogoPosition(this.value)">
-                      <option value="top-right">أعلى يمين</option>
+                      <option value="spec-header">أعلى المواصفات (خارج الصورة)</option><option value="top-right">أعلى يمين</option>
                       <option value="top-center">أعلى المنتصف</option>
                       <option value="top-left">أعلى يسار</option>
                       <option value="middle-right">منتصف يمين</option>
@@ -136,7 +105,7 @@
                   <label class="theme-control-card theme-position-card">
                     <span class="field-title">مكان النص الإضافي</span>
                     <select id="themeCaptionPosition" class="theme-position-select" onchange="updateThemeCaptionPosition(this.value)">
-                      <option value="top-right">أعلى يمين</option>
+                      <option value="spec-header">أعلى المواصفات (خارج الصورة)</option><option value="top-right">أعلى يمين</option>
                       <option value="top-center">أعلى المنتصف</option>
                       <option value="top-left">أعلى يسار</option>
                       <option value="middle-right">منتصف يمين</option>
@@ -161,299 +130,43 @@
                   <label class="theme-control-card theme-size-field"><span class="field-title">سمك إطار الكتابة</span><div class="theme-size-control"><input id="themeCaptionStrokeWidth" type="range" min="0" max="4" step="0.25" oninput="updateThemeCaptionStrokeWidth(this.value)"><b id="themeCaptionStrokeWidthView">1px</b></div></label>
 
                 </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        <aside class="panel vehicle-control-panel premium-control-panel">
-          <div class="control-panel-head"><div><span class="eyebrow">التحكم بالشاشة</span><h2 id="selectedScreenTitle">A1</h2></div><span id="selectedScreenStatus" class="badge empty">فارغة</span></div>
-
-          <div class="control-block">
-            <label class="control-label">اختيار السيارة</label>
-            <div class="vehicle-search-wrap"><input id="vehicleSearch" class="vehicle-search" placeholder="ابحث باسم السيارة أو الموديل..." oninput="renderVehicleResults()" onfocus="renderVehicleResults()"><button class="btn small" onclick="loadStock(true)">↻</button></div>
-            <div id="vehicleResults" class="vehicle-results"></div>
-          </div>
-
-          <div id="selectedVehicleCard" class="selected-vehicle-card empty"><div>لم يتم اختيار سيارة لهذه الشاشة.</div></div>
-
-          <div id="vehicleControls" class="vehicle-controls hidden">
-            <div class="control-block"><label class="control-label">صور العرض حسب اللون</label><select id="colorSelect" class="filter full-control" onchange="changeColorFilter()"><option value="all">كل صور السيارة</option></select><div id="colorChips" class="dashboard-color-chips"></div></div>
-            <div class="control-block image-picker-block"><div class="control-label-row"><label class="control-label">الصور المختارة يدويًا</label><button class="link-btn" onclick="clearImageSelection()">استخدام الصور تلقائيًا</button></div><div id="imagePicker" class="dashboard-image-picker"></div></div>
-            <div class="save-screen-actions"><button class="btn primary" onclick="saveSelectedScreen()">حفظ وتطبيق على الشاشة</button><button class="btn" onclick="reloadSelectedVehicle()">إعادة قراءة السيارة</button></div>
-          </div>
-        </aside>
-      </section>
-
-      <details id="displaySettings" class="panel display-settings dashboard-settings-collapsible">
-        <summary><div><span class="eyebrow">إعدادات عامة</span><h3>الشعار وحجم الخط</h3><div class="subtitle">إعدادات مشتركة لكل الشاشات.</div></div><span class="settings-chevron">⌄</span></summary>
-        <div class="settings-content">
+        <button class="btn primary full" onclick="saveSelectedTheme()">حفظ هوية الشاشة</button>
+      </div>
+      <div data-pane="general" id="displaySettings" class="pane hidden">
+        <div class="pane-head"><h3>الشعار وحجم خط المواصفات</h3><p>تُطبّق الإعدادات العامة على كل الشاشات.</p></div>
+                <div class="settings-content">
           <div class="settings-grid settings-grid-4">
             <div class="setting-box"><label>حجم خط المواصفات</label><div class="font-control"><button class="btn small" onclick="changeFont(-1)">−</button><strong id="fontSizeView">18px</strong><button class="btn small" onclick="changeFont(1)">+</button></div></div>
             <div class="setting-box"><label>الشعار</label><input id="logoFile" class="hidden" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="chooseLogoFile(this)"><div class="logo-picker-row"><button class="btn small primary" onclick="document.getElementById('logoFile').click()">اختيار شعار</button><button class="btn small" onclick="removeLogo()">إزالة</button></div><div id="logoPreviewBox" class="logo-preview empty"><span>لا يوجد شعار</span></div></div>
             <div class="setting-box"><label>حجم الشعار</label><div class="font-control"><button class="btn small" onclick="changeLogoSize(-10)">−</button><strong id="logoSizeView">120px</strong><button class="btn small" onclick="changeLogoSize(10)">+</button></div></div>
-            <div class="setting-box"><label>مكان الشعار</label><select class="filter full-control" id="logoPosition"><option value="right">يمين</option><option value="left">يسار</option></select></div>
+            <div class="setting-box"><label>مكان الشعار</label><select class="filter full-control" id="logoPosition" onchange="changeLogoPosition(this.value)"><option value="right">يمين</option><option value="left">يسار</option></select></div>
           </div>
           <div class="settings-save-row"><button class="btn primary" onclick="saveDisplaySettings()">حفظ إعدادات العرض</button></div>
         </div>
-      </details>
 
-      <section class="panel vehicle-inspector-panel premium-inspector-panel">
+      </div>
+    </section>
+    <section class="preview-column">
+      <div class="panel preview-panel">
+        <div class="preview-head"><div><h2>معاينة الشاشة <b id="previewScreenCode">A1</b></h2><small>معاينة مباشرة قبل الحفظ، 16:9</small></div><span id="previewDraftNotice" class="draft-badge hidden">تغييرات غير محفوظة</span></div>
+        <div class="preview-frame-wrap"><iframe id="screenPreview" title="معاينة شاشة العرض"></iframe></div>
+        <div class="preview-footer"><button class="btn small" onclick="refreshPreviewFrame()">↻ تحديث المعاينة</button><button class="btn primary" onclick="openSelectedScreen()">فتح الشاشة المحفوظة ↗</button></div>
+      </div>
+            <section class="panel vehicle-inspector-panel premium-inspector-panel">
         <div class="inspector-head"><div><span class="eyebrow">بيانات السيارة</span><h3>كل بيانات السيارة المختارة</h3><div id="inspectorSub" class="subtitle">اختار سيارة لعرض بياناتها كاملة.</div></div></div>
         <div id="inspectorTabs" class="inspector-tabs"></div>
         <div id="inspectorBody" class="inspector-body"><div class="center-muted">لا توجد سيارة محددة.</div></div>
       </section>
-    </main>
-  </div>
 
+    </section>
+  </div>
+</main>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script>
-    document.write('<script src="/firebase-config.js?mzjv69='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
+    document.write('<script src="/firebase-config.js?mzjv70='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
   </script>
-  <script>
-    firebase.initializeApp(window.MZJ_FIREBASE_CONFIG);
-    var auth=firebase.auth(),db=firebase.firestore();
-    var CODES=['A1','A2','A3','A4','A5','A6','A7','A8','A9','A10'];
-    var screens={},stockItems=[],selectedScreen='A1',selectedCar=null,selectedCarData=null,inspectorTab='overview';
-
-    var draft={color:'all',colorLabel:'',selectedImages:[],themeId:''},draftDirty=false;
-    var displaySettings={featureFontSize:18,logoDataUrl:'/assets/display/logo.png',logoWidth:120,logoPosition:'right',activeThemeId:'pearl'};
-
-    var themeSettings={};var readSequence=0;
-
-    function $(id){return document.getElementById(id);}
-    function esc(s){return String(s||'').replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
-    function cleanText(s){return String(s||'').replace(/\s+/g,' ').trim();}
-    function normalizeHexColor(value,fallback){var v=String(value||'').trim();if(/^#[0-9a-fA-F]{6}$/.test(v))return v.toLowerCase();if(/^#[0-9a-fA-F]{3}$/.test(v)){return ('#'+v.slice(1).split('').map(function(c){return c+c;}).join('')).toLowerCase();}return String(fallback||'#ffffff').toLowerCase();}
-    function norm(s){return cleanText(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').replace(/[^\u0600-\u06ff0-9a-z]+/g,' ').replace(/\s+/g,' ').trim();}
-    function hash(str){var h=2166136261;str=String(str||'');for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h+=(h<<1)+(h<<4)+(h<<7)+(h<<8)+(h<<24);}return 'car_'+(h>>>0).toString(16);}
-    function setMsg(text,type){var el=$('statusMsg');if(!text){el.classList.add('hidden');return;}el.className='status-msg '+(type||'info');el.textContent=text;}
-    function nowText(){return new Date().toLocaleString('ar-SA',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
-    function login(){auth.signInWithEmailAndPassword($('email').value,$('pass').value).catch(function(e){$('loginMsg').innerText=e.message;});}
-    function logout(){auth.signOut();}
-
-    auth.onAuthStateChanged(function(user){
-      $('login').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(!user)return;
-      $('userName').textContent=user.email||'MZJ Admin';$('avatar').textContent=(user.email||'M').charAt(0).toUpperCase();
-      db.collection('users').doc(user.uid).get().then(function(d){if(d.exists&&d.data().name)$('userName').textContent=d.data().name;}).catch(function(){});
-      init();
-    });
-
-    async function init(){
-      await loadDisplaySettings();
-      await Promise.all([loadScreens(),loadStock(false)]);
-      selectScreen(selectedScreen);
-    }
-
-    async function loadDisplaySettings(){
-      try{var d=await db.collection('showroom_settings').doc('display').get();if(d.exists){var saved=d.data()||{};if(saved.headerPosition&&!saved.logoPosition)saved.logoPosition=saved.headerPosition;displaySettings=Object.assign(displaySettings,saved);}}catch(e){}
-displaySettings.activeThemeId='pearl';renderDisplaySettings();
-    }
-    function renderDisplaySettings(){
-      $('fontSizeView').textContent=displaySettings.featureFontSize+'px';$('logoSizeView').textContent=displaySettings.logoWidth+'px';$('logoPosition').value=displaySettings.logoPosition||'right';
-      var box=$('logoPreviewBox');if(displaySettings.logoDataUrl){box.className='logo-preview';box.innerHTML='<img src="'+esc(displaySettings.logoDataUrl)+'" alt="logo">';}else{box.className='logo-preview empty';box.innerHTML='<span>لا يوجد شعار</span>';}
-      renderThemeIdentitySettings();
-    }
-    function changeFont(step){displaySettings.featureFontSize=Math.max(12,Math.min(26,Number(displaySettings.featureFontSize||18)+step));renderDisplaySettings();}
-    function changeLogoSize(step){displaySettings.logoWidth=Math.max(60,Math.min(280,Number(displaySettings.logoWidth||120)+step));renderDisplaySettings();}
-    function removeLogo(){displaySettings.logoDataUrl='';renderDisplaySettings();}
-    function chooseLogoFile(input){
-      var file=input.files&&input.files[0];if(!file)return;if(file.size>900*1024){setMsg('حجم الشعار كبير. اختار ملف أقل من 900KB.','error');input.value='';return;}
-      var reader=new FileReader();reader.onload=function(){displaySettings.logoDataUrl=String(reader.result||'');renderDisplaySettings();};reader.readAsDataURL(file);
-    }
-    async function saveDisplaySettings(){
-      displaySettings.logoPosition=$('logoPosition').value||'right';
-      try{await db.collection('showroom_settings').doc('display').set(Object.assign({featureFontSize:displaySettings.featureFontSize,logoWidth:displaySettings.logoWidth,logoDataUrl:displaySettings.logoDataUrl,logoPosition:displaySettings.logoPosition},{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}),{merge:true});setMsg('تم حفظ إعدادات العرض وتطبيقها على كل الشاشات.','ok');refreshPreviewFrame();}catch(e){setMsg('تعذر حفظ إعدادات العرض: '+e.message,'error');}
-    }
-
-    async function loadScreens(){
-      try{var snap=await db.collection('showroom_screens').get();screens={};snap.forEach(function(doc){screens[doc.id.toUpperCase()]=doc.data()||{};});}catch(e){screens={};}
-      renderScreenTabs();updateMetrics();
-    }
-    function updateMetrics(){
-      $('stockCount').textContent=stockItems.length;var active=CODES.filter(function(c){var s=screens[c]||{};return !!(s.carId||s.carUrl);}).length;$('activeCount').textContent=active;
-    }
-    function renderScreenTabs(){
-      $('screenTabs').innerHTML=CODES.map(function(code){var s=screens[code]||{},active=!!(s.carId||s.carUrl),selected=code===selectedScreen;return '<button type="button" class="screen-tab '+(selected?'selected ':'')+(active?'active':'empty')+'" onclick="selectScreen(\''+code+'\')"><span class="screen-code">'+code+'</span><small>'+esc(active?(s.carName||'مرتبطة بسيارة'):'فارغة')+'</small><b class="tab-theme">'+esc(themeById(validTheme(s.themeId)).title)+'</b><i></i></button>';}).join('');
-    }
-
-    function themeById(id){return THEMES.find(function(t){return t.id===id;})||null;}
-    function themeSetting(id){return Object.assign({},themeDefaults[id]||themeDefaults.pearl,themeSettings[id]||{});}
-
-    function renderThemePicker(){
-      var el=$('themePicker');if(!el)return;if($('themeScreenCode'))$('themeScreenCode').textContent=selectedScreen;
-el.innerHTML=THEMES.map(t=>`<button class="design-choice" type="button" aria-pressed="${draft.themeId===t.id}" onclick="selectTheme('${t.id}')"><img src="/assets/display/${t.id}.webp" alt=""><strong>${draft.themeId===t.id?'✓ ':''}${t.title}</strong></button>`).join('');$('localFont').value=String(currentThemeConfig().font||0);
-      renderThemeIdentitySettings();
-    }
-    function selectTheme(id){if(!themeById(id))return;themeSettings[id]=Object.assign({},currentThemeConfig());draft.themeId=id;draftDirty=true;renderThemePicker();toggleDraftNotice(true);}
-    function currentThemeConfig(){var id=draft.themeId||displaySettings.activeThemeId||'pearl';if(!themeSettings[id])themeSettings[id]=Object.assign({},themeDefaults[id]||themeDefaults.pearl);return themeSettings[id];}
-    var THEME_POSITIONS=['top-right','top-center','top-left','middle-right','center','middle-left','bottom-right','bottom-center','bottom-left'];
-    function normalizeThemePosition(value,fallback){return THEME_POSITIONS.indexOf(String(value||''))>=0?String(value):String(fallback||'top-left');}
-    function legacyThemePosition(x,y,fallback){
-      var nx=Number(x),ny=Number(y);if(!isFinite(nx)||!isFinite(ny))return normalizeThemePosition(fallback,'top-left');
-      var h=nx<34?'left':(nx>66?'right':'center'),v=ny<34?'top':(ny>66?'bottom':'middle');
-      if(v==='middle'&&h==='center')return'center';return v+'-'+h;
-    }
-    function renderThemeIdentitySettings(){
-      var box=$('themeIdentityConfig');if(!box)return;
-      var id=draft.themeId||displaySettings.activeThemeId||'pearl',t=themeById(id)||THEMES[0],cfg=currentThemeConfig(),def=themeDefaults[id]||themeDefaults.pearl;
-      var logoSize=Math.max(60,Math.min(260,Number(cfg.logoSize||120)));
-      var captionSize=Math.max(10,Math.min(40,Number(cfg.captionFontSize||16)));
-      var captionColor=normalizeHexColor(cfg.captionColor,def.captionColor||'#ffffff');
-      var strokeColor=normalizeHexColor(cfg.captionStrokeColor,def.captionStrokeColor||'#000000');
-      var strokeWidth=Math.max(0,Math.min(4,Number(cfg.captionStrokeWidth==null?1:cfg.captionStrokeWidth)));
-      var logoPosition=normalizeThemePosition(cfg.logoPosition,legacyThemePosition(cfg.logoX,cfg.logoY,def.logoPosition||'top-left'));
-      var captionPosition=normalizeThemePosition(cfg.captionPosition,legacyThemePosition(cfg.captionX,cfg.captionY,def.captionPosition||'top-left'));
-      cfg.captionColor=captionColor;cfg.captionStrokeColor=strokeColor;cfg.captionStrokeWidth=strokeWidth;cfg.logoPosition=logoPosition;cfg.captionPosition=captionPosition;
-      delete cfg.logoX;delete cfg.logoY;delete cfg.captionX;delete cfg.captionY;
-      $('themeConfigTitle').textContent='هوية '+t.title;
-if(document.activeElement!==$('themeCaptionInput'))$('themeCaptionInput').value=cleanText(cfg.caption||'');
-      $('themeLogoSize').value=logoSize;$('themeLogoSizeView').textContent=logoSize+'px';
-      $('themeCaptionFontSize').value=captionSize;$('themeCaptionFontSizeView').textContent=captionSize+'px';
-      $('themeLogoPosition').value=logoPosition;$('themeCaptionPosition').value=captionPosition;
-      $('themeCaptionColor').value=captionColor;$('themeCaptionColorHex').value=captionColor;
-      $('themeCaptionStrokeColor').value=strokeColor;$('themeCaptionStrokeColorHex').value=strokeColor;
-      $('themeCaptionStrokeWidth').value=strokeWidth;$('themeCaptionStrokeWidthView').textContent=(strokeWidth%1?strokeWidth.toFixed(2).replace(/0+$/,'').replace(/\.$/,''):strokeWidth)+'px';
-
-      var preview=$('themeLogoPreview');
-      preview.className='theme-logo-preview theme-preview-'+id;
-      var rgb=[1,3,5].map(i=>parseInt(captionColor.slice(i,i+2),16)/255),brightness=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;if(brightness>.73){strokeWidth=Math.max(strokeWidth,1.4);strokeColor='#4a211c';}
-      var textStyle='font-size:'+captionSize+'px;color:'+captionColor+';-webkit-text-stroke:'+strokeWidth+'px '+strokeColor+';paint-order:stroke fill;';
-      preview.innerHTML='<div class="theme-preview-surface">'+
-        (cfg.logoDataUrl?'<div class="theme-preview-logo position-'+logoPosition+'" style="width:'+logoSize+'px"><img src="'+esc(cfg.logoDataUrl)+'" alt="شعار '+esc(t.title)+'"></div>':'<div class="theme-logo-empty">لا يوجد شعار إضافي</div>')+
-        '<div class="theme-preview-caption-group position-'+captionPosition+'"><strong class="theme-caption-preview" style="'+textStyle+'">'+esc(cleanText(cfg.caption||''))+'</strong>'+
-
-        '</div><small class="theme-preview-theme-name">'+esc(t.title)+'</small></div>';
-    }
-    function chooseThemeLogo(input){var file=input.files&&input.files[0];if(!file)return;if(file.size>450*1024){setMsg('حجم الشعار كبير. اختار ملف أقل من 450KB.','error');input.value='';return;}var code=selectedScreen,cfg=currentThemeConfig(),reader=new FileReader();reader.onload=function(){if(code!==selectedScreen)return;currentThemeConfig().logoDataUrl=String(reader.result||'');draftDirty=true;renderThemeIdentitySettings();renderThemePicker();toggleDraftNotice(true);};reader.readAsDataURL(file);}
-function removeThemeLogo(){currentThemeConfig().logoDataUrl='';draftDirty=true;renderThemePicker();toggleDraftNotice(true);}
-    function updateThemeCaption(value){currentThemeConfig().caption=String(value||'').slice(0,80);draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-    function updateThemeLogoSize(value){var v=Math.max(60,Math.min(260,Number(value||120)));currentThemeConfig().logoSize=v;draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-    function updateThemeCaptionFontSize(value){var v=Math.max(10,Math.min(40,Number(value||16)));currentThemeConfig().captionFontSize=v;draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-    function updateThemeLogoPosition(value){currentThemeConfig().logoPosition=normalizeThemePosition(value,'top-left');draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-    function updateThemeCaptionPosition(value){currentThemeConfig().captionPosition=normalizeThemePosition(value,'top-left');draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-    function updateThemeCaptionColor(value){var id=draft.themeId||displaySettings.activeThemeId||'pearl',cfg=currentThemeConfig();cfg.captionColor=normalizeHexColor(value,themeDefaults[id].captionColor||'#ffffff');draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-    function updateThemeCaptionStrokeColor(value){var id=draft.themeId||displaySettings.activeThemeId||'pearl',cfg=currentThemeConfig();cfg.captionStrokeColor=normalizeHexColor(value,themeDefaults[id].captionStrokeColor||'#000000');draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-    function updateThemeCaptionStrokeWidth(value){var v=Math.max(0,Math.min(4,Number(value||0)));currentThemeConfig().captionStrokeWidth=v;draftDirty=true;renderThemeIdentitySettings();toggleDraftNotice(true);}
-
-    function hasUnsavedVehicleDraft(){
-      var s=screens[selectedScreen]||{},savedImages=Array.isArray(s.sliderImages)?s.sliderImages:Array.isArray(s.selectedImages)?s.selectedImages:[],draftImages=Array.isArray(draft.selectedImages)?draft.selectedImages:[];
-      var currentCarId=selectedCar?String(selectedCar.id||''):String(s.carId||'');
-      if(currentCarId!==String(s.carId||''))return true;if((draft.color||'all')!==(s.imageFilterColor||'all'))return true;if(draftImages.length!==savedImages.length)return true;
-      for(var i=0;i<draftImages.length;i++){if(draftImages[i]!==savedImages[i])return true;}return false;
-    }
-    async function saveSelectedTheme(){
-      if(!draft.themeId||!themeById(draft.themeId)){setMsg('اختار تصميم العرض أولًا.','error');return;}
-      var cfg=Object.assign({},currentThemeConfig());
-      cfg.logoPosition=normalizeThemePosition(cfg.logoPosition,'top-left');cfg.captionPosition=normalizeThemePosition(cfg.captionPosition,'top-left');
-      delete cfg.logoX;delete cfg.logoY;delete cfg.captionX;delete cfg.captionY;
-const code=selectedScreen,id=draft.themeId,payload={themeId:id,screenIdentity:cfg,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
- try{await db.collection('showroom_screens').doc(code).set(payload,{merge:true});
- screens[code]=Object.assign({},screens[code],payload);renderScreenTabs();
- if(code===selectedScreen){draftDirty=hasUnsavedVehicleDraft()||id!==draft.themeId||JSON.stringify(cfg)!==JSON.stringify(currentThemeConfig());toggleDraftNotice(draftDirty);refreshPreviewFrame()}
- setMsg('تم حفظ '+themeById(id).title+' للشاشة '+code,'ok');
-
-      }catch(e){setMsg('تعذر حفظ تصميم العرض: '+e.message,'error');}
-    }
-
-    async function loadStock(force){
-      setMsg('جاري تحميل السيارات...','info');
-      try{var r=await fetch('/api/stock'+(force?'?force=1':'')+(force?'&':'?')+'_='+Date.now(),{cache:'no-store'}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'تعذر تحميل السيارات');stockItems=(d.items||[]).slice().sort(function(a,b){return String(a.title||'').localeCompare(String(b.title||''),'ar');});$('lastSync').textContent=nowText();updateMetrics();renderVehicleResults();setMsg('تم تحميل السيارات بنجاح.','ok');}catch(e){setMsg('تعذر تحميل السيارات: '+e.message,'error');}
-    }
-    function carById(id){return stockItems.find(function(c){return String(c.id||'')===String(id||'');})||null;}
-
-    async function selectScreen(code){
-      readSequence++;selectedScreen=String(code||'A1').toUpperCase();renderScreenTabs();
-      $('selectedScreenTitle').textContent=selectedScreen;if($('previewScreenCode'))$('previewScreenCode').textContent=selectedScreen;var s=screens[selectedScreen]||{},active=!!(s.carId||s.carUrl);$('selectedScreenStatus').className='badge '+(active?'active':'empty');$('selectedScreenStatus').textContent=active?'مرتبطة':'فارغة';
-      draft={color:s.imageFilterColor||'all',colorLabel:s.imageFilterLabel||'',selectedImages:Array.isArray(s.sliderImages)?s.sliderImages.slice():Array.isArray(s.selectedImages)?s.selectedImages.slice():[],themeId:validTheme(s.themeId)};draftDirty=false;toggleDraftNotice(false);themeSettings={};themeSettings[draft.themeId]=Object.assign({},themeDefaults[draft.themeId],s.screenIdentity||{});renderVehicleResults();
-      selectedCar=s.carId?carById(s.carId):null;selectedCarData=null;inspectorTab='overview';renderThemePicker();renderSelectedVehicleCard();renderVehicleControls();renderInspector();refreshPreviewFrame();
-      if(selectedCar)await loadSelectedCarData(selectedCar,false);
-    }
-
-    function renderVehicleResults(){
-      var el=$('vehicleResults'),q=norm($('vehicleSearch').value),items=stockItems.filter(function(c){return !q||norm([c.title,c.price,c.model,c.id].join(' ')).indexOf(q)>=0;});
-      if(!items.length){el.innerHTML='<div class="vehicle-result-empty">لا توجد نتائج.</div>';return;}
-      el.innerHTML=items.map(function(c){var selected=selectedCar&&String(selectedCar.id)===String(c.id);return '<button type="button" class="vehicle-result '+(selected?'selected':'')+'" onclick="chooseVehicle(\''+esc(c.id)+'\')">'+(c.image?'<img loading="lazy" src="'+esc(c.image)+'" alt="">':'<span class="vehicle-result-placeholder">🚘</span>')+'<span><b>'+esc(c.title||('سيارة #'+c.id))+'</b><small>'+(c.price?esc(c.price)+' ر.س':'ID: '+esc(c.id))+'</small></span></button>';}).join('');
-    }
-
-    async function chooseVehicle(id){
-      var car=carById(id);if(!car)return;
-      var changed=!selectedCar||String(selectedCar.id)!==String(car.id);selectedCar=car;if(changed){selectedCarData=null;renderVehicleControls();draft={color:'all',colorLabel:'',selectedImages:[],themeId:draft.themeId};draftDirty=true;toggleDraftNotice(true);}renderVehicleResults();renderThemePicker();renderSelectedVehicleCard();renderVehicleControls();await loadSelectedCarData(car,true);
-    }
-
-    async function readCar(car){
-      var r=await fetch('/api/read-car?id='+encodeURIComponent(car.id)+'&_='+Date.now(),{cache:'no-store'}),d=await r.json().catch(function(){return{};});if(!r.ok)throw new Error(d.error||'تعذر قراءة بيانات السيارة');if(String(d.id||'')!==String(car.id||''))throw new Error('بيانات السيارة لا تطابق السيارة المختارة');return d;
-    }
-    async function loadSelectedCarData(car,showLoading){
-      if(showLoading){$('selectedVehicleCard').innerHTML='<div class="vehicle-loading">جاري قراءة كل بيانات السيارة...</div>';}
-      const request=++readSequence;try{const result=await readCar(car);if(request!==readSequence||car!==selectedCar)return;selectedCarData=result;await db.collection('showroom_car_cache').doc(hash('id:'+car.id)).set(result,{merge:true}).catch(function(){});if(request!==readSequence||car!==selectedCar)return;renderSelectedVehicleCard();renderVehicleControls();renderInspector();}
-      catch(e){if(request!==readSequence||car!==selectedCar)return;selectedCarData=null;renderSelectedVehicleCard();renderVehicleControls();$('inspectorBody').innerHTML='<div class="center-muted error-text">تعذر قراءة السيارة: '+esc(e.message)+'</div>';}
-    }
-    async function reloadSelectedVehicle(){if(selectedCar)await loadSelectedCarData(selectedCar,true);}
-
-    function renderSelectedVehicleCard(){
-      var el=$('selectedVehicleCard');if(!selectedCar){el.className='selected-vehicle-card empty';el.innerHTML='<div>لم يتم اختيار سيارة لهذه الشاشة.</div>';return;}
-      var d=selectedCarData||selectedCar,img=(d.images&&d.images[0])||d.image||selectedCar.image||'';el.className='selected-vehicle-card';el.innerHTML=(img?'<img src="'+esc(img)+'" alt="">':'<div class="selected-no-image">🚘</div>')+'<div class="selected-vehicle-copy"><span>السيارة المختارة</span><h3>'+esc(d.title||selectedCar.title||'')+'</h3><p>'+(d.price?esc(d.price)+' ر.س':'')+'</p><small>Post ID: '+esc(d.id||selectedCar.id||'')+'</small></div>';
-    }
-
-    function externalColors(){var ac=(selectedCarData&&selectedCarData.availableColors)||{};return Array.isArray(ac.external)?ac.external:[];}
-    function internalColors(){var ac=(selectedCarData&&selectedCarData.availableColors)||{};return Array.isArray(ac.internal)?ac.internal:[];}
-    function renderVehicleControls(){
-      var wrap=$('vehicleControls');wrap.classList.toggle('hidden',!selectedCarData);if(!selectedCarData)return;
-      var rows=externalColors(),sel=$('colorSelect');sel.innerHTML='<option value="all">كل صور السيارة</option>'+rows.map(function(r){return '<option value="'+esc(r.name)+'">'+esc(r.name)+(r.images&&r.images.length?' — '+r.images.length+' صورة':'')+'</option>';}).join('');sel.value=rows.some(function(r){return r.name===draft.color;})?draft.color:'all';
-      $('colorChips').innerHTML='<div class="color-chip-group"><small>الخارجي</small>'+rows.map(function(r){return '<span class="dash-color-chip"><i style="background:'+esc(r.background||'#dedede')+'"></i>'+esc(r.name)+'</span>';}).join('')+'</div>'+(internalColors().length?'<div class="color-chip-group"><small>الداخلي</small>'+internalColors().map(function(r){return '<span class="dash-color-chip"><i style="background:'+esc(r.background||'#dedede')+'"></i>'+esc(r.name)+'</span>';}).join('')+'</div>':'');
-      renderImagePicker();
-    }
-    function changeColorFilter(){var sel=$('colorSelect');draft.color=sel.value||'all';draft.colorLabel=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'';draftDirty=true;toggleDraftNotice(true);renderImagePicker();}
-    function galleryImages(){var all=(selectedCarData&&selectedCarData.images)||[];if(draft.color&&draft.color!=='all'){var hit=externalColors().find(function(r){return r.name===draft.color;});if(hit&&hit.images&&hit.images.length)return hit.images;}return all;}
-    function renderImagePicker(){
-      var el=$('imagePicker'),imgs=galleryImages();if(!imgs.length){el.innerHTML='<div class="vehicle-result-empty">لا توجد صور في الاختيار الحالي.</div>';return;}
-      el.innerHTML=imgs.map(function(url,i){var checked=draft.selectedImages.indexOf(url)>=0;return '<label class="dashboard-image-card '+(checked?'selected':'')+'"><input type="checkbox" '+(checked?'checked':'')+' onchange="toggleImageSelection(this)" value="'+esc(url)+'"><img src="'+esc(url)+'" alt=""><span>صورة '+(i+1)+'</span></label>';}).join('');
-    }
-    function toggleImageSelection(input){var url=input.value;if(input.checked&&draft.selectedImages.indexOf(url)<0)draft.selectedImages.push(url);if(!input.checked)draft.selectedImages=draft.selectedImages.filter(function(x){return x!==url;});draftDirty=true;toggleDraftNotice(true);renderImagePicker();}
-    function clearImageSelection(){draft.selectedImages=[];draftDirty=true;toggleDraftNotice(true);renderImagePicker();}
-
-    async function saveSelectedScreen(){
-      if(!selectedCar||!selectedCarData){setMsg('اختار سيارة صحيحة أولًا.','error');return;}
-      var old=screens[selectedScreen]||{},payload={
-        screenCode:selectedScreen,title:'الشاشة '+selectedScreen,carId:selectedCarData.id,vehicleId:selectedCarData.vehicleId||'',carUrl:selectedCarData.carUrl,carName:selectedCarData.title,carPrice:selectedCarData.price||'',status:'active',
-        imageFilterColor:draft.color||'all',imageFilterLabel:draft.colorLabel||draft.color||'',selectedImages:draft.selectedImages.slice(),sliderImages:draft.selectedImages.slice(),imageSelectionCarId:String(selectedCarData.id||''),sliderMode:draft.selectedImages.length?'manual':(draft.color&&draft.color!=='all'?'color':'all'),
-        screenIdentity:Object.assign({},currentThemeConfig()),themeId:draft.themeId||old.themeId||'',forceRefresh:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-      };
-      const code=selectedScreen,vehicle=selectedCarData;try{await db.collection('showroom_screens').doc(code).set(payload,{merge:true});await db.collection('showroom_car_cache').doc(hash('id:'+vehicle.id)).set(vehicle,{merge:true}).catch(function(){});screens[code]=Object.assign({},old,payload);renderScreenTabs();if(code!==selectedScreen||vehicle!==selectedCarData)return;draftDirty=hasUnsavedVehicleDraft()||payload.themeId!==draft.themeId||JSON.stringify(payload.screenIdentity)!==JSON.stringify(currentThemeConfig());toggleDraftNotice(draftDirty);renderScreenTabs();updateMetrics();$('selectedScreenStatus').className='badge active';$('selectedScreenStatus').textContent='مرتبطة';refreshPreviewFrame();setMsg('تم حفظ '+selectedScreen+' وربطها بهذه السيارة فقط بنجاح.','ok');}
-      catch(e){setMsg('فشل الحفظ: '+e.message,'error');}
-    }
-    async function refreshSelectedScreen(){
-      const code=selectedScreen,s=screens[code]||{};if(!s.carId){setMsg('الشاشة '+code+' غير مرتبطة بسيارة.','error');return;}
-      try{var car=carById(s.carId)||{id:s.carId},fresh=await readCar(car);await db.collection('showroom_car_cache').doc(hash('id:'+fresh.id)).set(fresh,{merge:true});const patch={carName:fresh.title,carPrice:fresh.price||'',carUrl:fresh.carUrl,forceRefresh:Date.now(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};await db.collection('showroom_screens').doc(code).set(patch,{merge:true});screens[code]=Object.assign({},screens[code],patch);if(code===selectedScreen){if(selectedCar&&String(selectedCar.id)===String(fresh.id)){selectedCarData=fresh;renderSelectedVehicleCard();renderVehicleControls();renderInspector();}refreshPreviewFrame();}renderScreenTabs();setMsg('تم تحديث الشاشة '+code+'.','ok');}
-      catch(e){setMsg('تعذر تحديث الشاشة: '+e.message,'error');}
-    }
-
-    function toggleDraftNotice(show){$('previewDraftNotice').classList.toggle('hidden',!show);}
-    function refreshPreviewFrame(){var frame=$('screenPreview');if(frame)frame.src='/screen?id='+encodeURIComponent(selectedScreen)+'&_='+Date.now();}
-    function openSelectedScreen(){window.open('/screen?id='+encodeURIComponent(selectedScreen),'_blank');}
-
-    function inspectorTabs(){return [['overview','نظرة عامة'],['technical','المواصفات الفنية'],['interior','المواصفات الداخلية'],['exterior','المواصفات الخارجية'],['safety','مواصفات الأمان'],['colors','الألوان'],['images','الصور']];}
-    function renderInspector(){
-      var tabs=$('inspectorTabs'),body=$('inspectorBody');if(!selectedCarData){tabs.innerHTML='';body.innerHTML='<div class="center-muted">لا توجد سيارة محددة.</div>';$('inspectorSub').textContent='اختار سيارة لعرض بياناتها كاملة.';return;}
-      $('inspectorSub').textContent=selectedCarData.title||'';tabs.innerHTML=inspectorTabs().map(function(t){return '<button type="button" class="inspector-tab '+(inspectorTab===t[0]?'active':'')+'" onclick="setInspectorTab(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');body.innerHTML=inspectorContent(inspectorTab);
-    }
-    function setInspectorTab(tab){inspectorTab=tab;renderInspector();}
-    function specCards(items){return '<div class="inspector-spec-grid">'+(items||[]).map(function(x){return '<div><small>'+esc(x.label||x[0])+'</small><b>'+esc(x.value||x[1])+'</b></div>';}).join('')+'</div>';}
-    function featureList(items){return '<div class="inspector-feature-grid">'+(items||[]).map(function(x){return '<span><i>✓</i>'+esc(x)+'</span>';}).join('')+'</div>';}
-    function inspectorContent(tab){
-      var d=selectedCarData,fg=d.featureGroups||{};
-      if(tab==='overview')return '<div class="inspector-summary"><div class="inspector-summary-head"><b>'+esc(d.title||'')+'</b><strong>'+esc(d.price||'')+(d.price?' ر.س':'')+'</strong></div>'+specCards(d.quickSpecs||[])+'</div>';
-      if(tab==='technical')return (d.specGroups||[]).map(function(g){return '<section class="inspector-group"><h4>'+esc(g.title)+'</h4>'+specCards(g.items||[])+'</section>';}).join('')||'<div class="center-muted">لا توجد بيانات.</div>';
-      if(tab==='interior')return featureList(fg.interior||[]);
-      if(tab==='exterior')return featureList(fg.exterior||[]);
-      if(tab==='safety')return featureList(fg.safety||[]);
-      if(tab==='colors')return '<div class="inspector-color-groups">'+(externalColors().length?'<section><h4>الألوان الخارجية</h4><div class="inspector-colors">'+externalColors().map(function(r){return '<span><i style="background:'+esc(r.background||'#dedede')+'"></i><b>'+esc(r.name)+'</b><small>'+(r.images&&r.images.length?r.images.length+' صورة':'')+'</small></span>';}).join('')+'</div></section>':'')+(internalColors().length?'<section><h4>الألوان الداخلية</h4><div class="inspector-colors">'+internalColors().map(function(r){return '<span><i style="background:'+esc(r.background||'#dedede')+'"></i><b>'+esc(r.name)+'</b></span>';}).join('')+'</div></section>':'')+'</div>';
-      if(tab==='images')return '<div class="inspector-images">'+(d.images||[]).map(function(u,i){return '<figure><img src="'+esc(u)+'" alt=""><figcaption>صورة '+(i+1)+'</figcaption></figure>';}).join('')+'</div>';
-      return '';
-    }
-  </script>
-</body>
-</html>
+<script>document.write('<script src="/dashboard.js?mzjv70='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');</script>
+</body></html>

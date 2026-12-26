@@ -42,12 +42,11 @@ function fetchBuffer(url, timeout=25000, redirects=0){
   });
 }
 
-async function toCompatibleJpeg(buffer){
+async function toCompatibleJpeg(buffer, preserveDimensions=false){
   const sharp = require('sharp');
-  return sharp(buffer, {failOn:'none', animated:false})
-    .rotate()
-    .resize({width:1800,height:1800,fit:'inside',withoutEnlargement:true})
-    .flatten({background:'#f3f1ee'})
+  let pipeline=sharp(buffer, {failOn:'none', animated:false}).rotate();
+  if(!preserveDimensions)pipeline=pipeline.resize({width:1800,height:1800,fit:'inside',withoutEnlargement:true});
+  return pipeline.flatten({background:'#f3f1ee'})
     .jpeg({quality:92,mozjpeg:true,chromaSubsampling:'4:4:4'})
     .toBuffer();
 }
@@ -61,8 +60,10 @@ module.exports = async function handler(req, res){
 
     const source = await fetchBuffer(u.toString());
     let body, type;
-    try{
-      body = await toCompatibleJpeg(source.body);
+    if(String(req.query.original||'')==='1'){
+      body=source.body;type=source.type||'application/octet-stream';
+    }else try{
+      body = await toCompatibleJpeg(source.body,String(req.query.preserveDimensions||'')==='1');
       type = 'image/jpeg';
     }catch(convertError){
       // Fallback preserves availability if conversion is unavailable for an unusual source.
@@ -75,7 +76,7 @@ module.exports = async function handler(req, res){
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('X-MZJ-Image-Proxy', type === 'image/jpeg' ? 'jpeg-compatible' : 'passthrough');
+    res.setHeader('X-MZJ-Image-Proxy', String(req.query.original||'')==='1' ? 'original' : type === 'image/jpeg' ? 'jpeg-compatible' : 'passthrough');
     res.status(200).send(body);
   }catch(e){
     res.status(500).send(e && e.message ? e.message : String(e));
