@@ -1,6 +1,6 @@
 {
   "name": "mzj-showroom-five-themes",
-  "version": "71.0.0",
+  "version": "72.0.0",
   "private": true,
   "main": "server.js",
   "scripts": {

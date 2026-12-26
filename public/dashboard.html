@@ -16,8 +16,8 @@
     })();
   </script>
   <title>إدارة شاشات المعرض | MZJ Showroom</title>
-  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv71='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
-<script src="/themes.js?v=71"></script><link rel="stylesheet" href="/assets/fonts/fonts.css?v=71"></head>
+  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv72='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
+<script src="/themes.js?v=72"></script><link rel="stylesheet" href="/assets/fonts/fonts.css?v=72"></head>
 <body>
   <div id="login" class="login hidden">
     <div>
@@ -90,7 +90,7 @@
         <div class="design-save-buttons"><button class="btn primary" onclick="saveSelectedTheme()">حفظ للشاشة الحالية</button><button class="btn" onclick="saveSelectedTheme(true)">تطبيق على كل الشاشات</button></div>
       </div>
       <div data-pane="identity" class="pane hidden">
-        <div class="pane-head"><h3 id="themeConfigTitle">هوية المناسبة</h3><p>اسحب الشعار والعبارة كلًّا على حدة داخل المعاينة لتحديد مكانهما بحرية.</p></div>
+        <div class="pane-head"><h3 id="themeConfigTitle">هوية المناسبة</h3><p>اسحب الشعار والعبارة لتحديد موضعهما، أو اسحب مقبض ↻ للتدوير.</p></div>
                         <div class="theme-config-fields">
                   <div class="theme-control-card theme-logo-field">
                     <span class="field-title">شعار المناسبة</span><label class="checkline"><input id="showLogo" type="checkbox" onchange="updateThemeVisibility('showLogo',this.checked)"> إظهار الشعار</label>
@@ -121,6 +121,10 @@
  <label>الموضع الأفقي %<input type="number" min="0" max="100" step=".1" id="logoFreeX" onchange="updateFreePosition('logo',this.value,document.getElementById('logoFreeY').value)"></label>
  <label>الموضع الرأسي %<input type="number" min="0" max="100" step=".1" id="logoFreeY" onchange="updateFreePosition('logo',document.getElementById('logoFreeX').value,this.value)"></label>
  </div>
+<div class="theme-control-card rotation-card">
+ <span class="field-title">تدوير شعار المناسبة</span>
+ <div class="rotation-fields"><input type="range" min="0" max="359" step="1" id="logoRotationSlider" aria-label="تدوير شعار المناسبة" oninput="updateIdentityRotation('logo',this.value)"><label><input type="number" min="0" max="359" step="1" id="logoRotationNumber" aria-label="زاوية تدوير شعار المناسبة" onchange="updateIdentityRotation('logo',this.value)">°</label><button class="btn small" onclick="updateIdentityRotation('logo',0)">إعادة ضبط</button></div>
+ </div>
 
                   <label class="theme-control-card theme-position-card">
                     <span class="field-title">مكان النص الإضافي</span>
@@ -138,6 +142,10 @@
                   </label><div id="captionFreeFields" class="free-fields hidden">
  <label>الموضع الأفقي %<input type="number" min="0" max="100" step=".1" id="captionFreeX" onchange="updateFreePosition('caption',this.value,document.getElementById('captionFreeY').value)"></label>
  <label>الموضع الرأسي %<input type="number" min="0" max="100" step=".1" id="captionFreeY" onchange="updateFreePosition('caption',document.getElementById('captionFreeX').value,this.value)"></label>
+ </div>
+<div class="theme-control-card rotation-card">
+ <span class="field-title">تدوير العبارة</span>
+ <div class="rotation-fields"><input type="range" min="0" max="359" step="1" id="captionRotationSlider" aria-label="تدوير العبارة" oninput="updateIdentityRotation('caption',this.value)"><label><input type="number" min="0" max="359" step="1" id="captionRotationNumber" aria-label="زاوية تدوير العبارة" onchange="updateIdentityRotation('caption',this.value)">°</label><button class="btn small" onclick="updateIdentityRotation('caption',0)">إعادة ضبط</button></div>
  </div>
 
                   <div class="theme-control-card theme-color-field">
@@ -172,7 +180,7 @@
     </section>
     <section class="preview-column">
       <div class="panel preview-panel">
-        <div class="preview-head"><div><h2>معاينة الشاشة <b id="previewScreenCode">A1</b></h2><small>معاينة مباشرة · اسحب شعار المناسبة والعبارة لتحريكهما</small></div><span id="previewDraftNotice" class="draft-badge hidden">تغييرات غير محفوظة</span></div>
+        <div class="preview-head"><div><h2>معاينة الشاشة <b id="previewScreenCode">A1</b></h2><small>معاينة مباشرة · اسحب العنصر لتحريكه، واسحب مقبض ↻ لتدويره</small></div><span id="previewDraftNotice" class="draft-badge hidden">تغييرات غير محفوظة</span></div>
         <div class="preview-frame-wrap"><iframe id="screenPreview" title="معاينة شاشة العرض"></iframe></div>
         <div class="preview-footer"><button class="btn small" onclick="refreshPreviewFrame()">↻ تحديث المعاينة</button><button class="btn primary" onclick="openSelectedScreen()">فتح الشاشة المحفوظة ↗</button></div>
       </div>
@@ -189,7 +197,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script>
-    document.write('<script src="/firebase-config.js?mzjv71='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
+    document.write('<script src="/firebase-config.js?mzjv72='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
   </script>
-<script>document.write('<script src="/dashboard.js?mzjv71='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');</script>
+<script>document.write('<script src="/dashboard.js?mzjv72='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');</script>
 </body></html>
