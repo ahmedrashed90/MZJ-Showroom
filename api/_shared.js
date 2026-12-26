@@ -3,7 +3,7 @@ const https = require('https');
 const { URL } = require('url');
 
 const STOCK_URL = process.env.MZJ_CARS_ENDPOINT || 'https://mzjcars.com/wp-json/mzj-platform/v2/cars';
-const PARSER_VERSION = 'v43-robust-image-loading';
+const PARSER_VERSION = 'v73-reel-video';
 const STOCK_TTL = 2 * 60 * 1000;
 const CAR_TTL = 5 * 60 * 1000;
 const cache = { stock: null, stockAt: 0, cars: new Map() };
@@ -472,6 +472,27 @@ function parseAvailableColors(html, baseUrl){
   return { matrix, external, internal };
 }
 
+// Only read the car's own video section; ignore unrelated videos, ads and galleries.
+function parseCarVideo(html, baseUrl){
+  const markup = String(html || '');
+  const opening = [...markup.matchAll(/<section\b[^>]*>/gi)]
+    .find(m => /(?:^|\s)mzjpan-car-video(?:\s|$)/i.test(attrValue(m[0], 'class')));
+  if (!opening) return '';
+  const section = markup.slice(opening.index + opening[0].length).split(/<\/section\s*>/i)[0];
+  const video = /<video\b[^>]*>[\s\S]*?<\/video\s*>/i.exec(section);
+  if (!video) return '';
+  for (const tag of video[0].match(/<(?:video|source)\b[^>]*>/gi) || []){
+    const src = absoluteUrl(attrValue(tag, 'src') || attrValue(tag, 'data-src'), baseUrl);
+    if (!src) continue;
+    try {
+      const u = new URL(src);
+      if (u.protocol !== 'https:' || u.username || u.password) continue;
+      if (/\.(?:mp4|webm|m4v|ogv)$/i.test(u.pathname) || /^video\/(?:mp4|webm|ogg)$/i.test(attrValue(tag,'type'))) return u.href;
+    } catch (_) {}
+  }
+  return '';
+}
+
 function parseCanonicalCarPage(html, baseUrl){
   const quickSpecs = parseQuickSpecs(html);
   const specGroups = parseTechnicalGroups(html);
@@ -486,6 +507,7 @@ function parseCanonicalCarPage(html, baseUrl){
     specs,
     featureGroups: parseFeatureGroups(html),
     images: parseGallery(html, baseUrl),
+    videoUrl: parseCarVideo(html, baseUrl),
     availableColors: parseAvailableColors(html, baseUrl)
   };
 }
@@ -516,6 +538,7 @@ function mergeCar(stockCar, page){
     price: page.price || stockCar.price || '',
     image: images[0] || '',
     images,
+    videoUrl: page.videoUrl || '',
     specs,
     quickSpecs: page.quickSpecs || [],
     specGroups: page.specGroups || [],
@@ -563,4 +586,4 @@ async function readCar(identifier){
   return data;
 }
 
-module.exports = { getStock, readCar, parseCanonicalCarPage };
+module.exports = { getStock, readCar, parseCanonicalCarPage, parseCarVideo };

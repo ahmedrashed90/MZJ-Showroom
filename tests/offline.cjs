@@ -5,14 +5,22 @@ const shared=fs.readFileSync('public/themes.js','utf8'),screen=fs.readFileSync('
 function setup(url){
  let nodes={},writes=[],subs={},listeners={};
  const element=id=>nodes[id]||(nodes[id]={id,innerHTML:'',textContent:'',style:{setProperty(){},cssText:''},classList:{add(){},remove(){},toggle(){}},dataset:{},getAttribute(){return null},removeAttribute(){},value:'',options:[],clientWidth:200,clientHeight:200,scrollWidth:100,scrollHeight:100});
+ const root=element('root');root.classList.toggle=(name,force)=>{const names=new Set(String(root.className||'').split(/\s+/).filter(Boolean));if(force)names.add(name);else names.delete(name);root.className=[...names].join(' ')};
+ const players=[];
+ function createElement(tag){
+   if(tag!=='video')return element(tag);
+   const player={paused:true,readyState:4,currentTime:0,setAttribute(){},removeAttribute(name){if(name==='src')this.src=''},play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true},load(){},remove(){this.parentElement=null}};
+   players.push(player);return player;
+ }
+ element('reelPlayerSlot').appendChild=function(player){player.parentElement=this};
  const docs={A1:{carId:'101',themeId:'aqua',screenIdentity:{font:22}},A2:{carId:'202',themeId:'jade',screenIdentity:{caption:'A2'}},A3:{themeId:'ramadan'}};
  let batchCommits=0,ruleNodes={};
  const db={
   collection(name){return {doc(id){return {name,id,onSnapshot(cb){subs[name+'/'+id]=cb},async set(payload,opts){writes.push({name,id,payload,opts});if(name==='showroom_screens'){const old=docs[id]||{};docs[id]={...old,...payload,themeTypography:{...old.themeTypography,...payload.themeTypography}}}},async get(){return {exists:false,data:()=>({})}}}}}},
   batch(){const pending=[];return {set(ref,payload,opts){pending.push([ref,payload,opts])},async commit(){batchCommits++;for(const [ref,payload,opts] of pending)await ref.set(payload,opts)}}}
  };
- const ctx=vm.createContext({console,URL,Date,Math,innerWidth:1920,innerHeight:1080,location:new URL(url),window:{MZJ_FIREBASE_CONFIG:{},addEventListener(event,cb){listeners[event]=cb},open(){},confirm(){return true}},document:{getElementById:element,querySelectorAll:s=>ruleNodes[s]||[],documentElement:{style:{setProperty(){}}}},firebase:{initializeApp(){},auth(){return {onAuthStateChanged(){}}},firestore:Object.assign(()=>db,{FieldValue:{serverTimestamp:()=>0}})},setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout(){},requestAnimationFrame(){},fetch:async()=>{throw Error('offline')},FileReader:function(){}});
- return {ctx,run:s=>vm.runInContext(s,ctx),nodes,docs,writes,subs,element,listeners,ruleNodes,getBatchCommits:()=>batchCommits};
+ const ctx=vm.createContext({console,URL,Date,Math,innerWidth:1920,innerHeight:1080,location:new URL(url),window:{MZJ_FIREBASE_CONFIG:{},addEventListener(event,cb){listeners[event]=cb},open(){},confirm(){return true}},document:{createElement,getElementById:element,querySelectorAll:s=>ruleNodes[s]||[],documentElement:{style:{setProperty(){}}}},firebase:{initializeApp(){},auth(){return {onAuthStateChanged(){}}},firestore:Object.assign(()=>db,{FieldValue:{serverTimestamp:()=>0}})},setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout(){},requestAnimationFrame(){},fetch:async()=>{throw Error('offline')},FileReader:function(){}});
+ return {ctx,run:s=>vm.runInContext(s,ctx),players,nodes,docs,writes,subs,element,listeners,ruleNodes,getBatchCommits:()=>batchCommits};
 }
 async function main(){
  const d=setup('https://example.test/dashboard');d.run(shared+'\n'+scripts);
@@ -57,6 +65,22 @@ async function main(){
 
  console.log('PASS bulk design batch preserves car assignments and image choices, per-theme typography, position messaging');
 
+ // Independent switch must not write to vehicle, image selections, or theme fields.
+ await d.ctx.selectScreen('A1');assert.equal(d.run('videoDraft'),false);
+ d.ctx.changeVideoEnabled(true);
+ assert.equal(d.run('videoDraft'),true);
+ let n=d.writes.length;await d.ctx.saveVideoSetting();
+ assert.equal(d.writes.length,n+1);assert.equal(d.writes.at(-1).id,'A1');
+ assert.deepEqual(Object.keys(d.writes.at(-1).payload),['videoEnabled']);
+ assert.equal(d.docs.A1.videoEnabled,true);assert.equal(d.docs.A2.videoEnabled,undefined);
+ await d.ctx.selectScreen('A2');assert.equal(d.run('videoDraft'),false);
+ d.ctx.changeVideoEnabled(true);n=d.writes.length;await d.ctx.saveVideoSetting(true);
+ assert.equal(d.writes.length-n,10);for(const w of d.writes.slice(n))assert.deepEqual(Object.keys(w.payload),['videoEnabled']);
+ assert.equal(d.docs.A2.carId,'202');assert.equal(d.docs.A2.sliderImages[0],'https://example.test/other.jpg');
+ assert.equal(d.docs.A2.videoEnabled,true);assert.equal(d.docs.A2.themeId,'sapphire');
+ d.ctx.changeVideoEnabled(false);await d.ctx.saveVideoSetting();
+ assert.equal(d.docs.A2.videoEnabled,false);assert.equal(d.docs.A1.videoEnabled,true);
+ console.log('PASS independent video switches and batch updates, no existing car or theme fields overwritten');
  const s=setup('https://example.test/screen?id/=A6');s.run(shared+'\n'+screen);
  assert.equal(s.ctx.screenId,'A6');
  assert.equal(s.ctx.displaySpec('الحصان الميكانيكي','حصان 194')[1],'194 حصان');
@@ -139,6 +163,42 @@ const preview=setup('https://example.test/screen?id=A1&preview=1');
  console.log('PASS RTL horsepower, role inheritance, local font ids, pointer drag and normalized coordinates');
  console.log('PASS isolated unsaved preview and same-origin message check');
  console.log('PASS original aspect ratios, safe bounds, custom identity visibility and header for every theme');
+ // Scoped direct-video parser (no remote fetch).
+ const {parseCarVideo,parseCanonicalCarPage}=require('../api/_shared');
+ const base='https://mzjcars.com/cars/demo/';
+ const reel='<section class="mzjpan-car-video"><div class="mzjpan-reel-frame"><video controls playsinline><source src="/wp-content/uploads/2026/11/النترا.mp4?x=1&amp;y=2" type="video/mp4"></video></div></section>';
+ const unrelated='<section class="advert"><video src="https://example.test/advert.mp4"></video></section>';
+ const expected=new URL('/wp-content/uploads/2026/11/النترا.mp4?x=1&y=2',base).href;
+ assert.equal(parseCarVideo(unrelated+reel,base),expected);
+ assert.equal(parseCanonicalCarPage(reel,base).videoUrl,expected);
+ assert.equal(parseCarVideo(unrelated,base),'');
+ assert.equal(parseCarVideo('<section class="mzjpan-car-video"><video src="javascript:alert(1)"></video></section>',base),'');
+ assert.equal(parseCarVideo('<section class="mzjpan-car-video"><video src="https://example.test/photo.jpg"></video></section>',base),'');
+ // No player is created for legacy, disabled or missing-video screens.
+ assert.equal(s.players.length,0);s.ctx.data.videoUrl=expected;
+ s.ctx.screenOptions.videoEnabled=false;s.ctx.render();assert.equal(s.players.length,0);
+ s.ctx.screenOptions.videoEnabled=true;
+ for(const theme of ['pearl','aqua','sapphire','jade','newyear']){
+   s.ctx.screenOptions.themeId=theme;s.ctx.render();
+   const player=s.players.at(-1);
+   assert(player.autoplay&&player.loop&&player.muted&&player.playsInline);
+   assert.equal(player.src,expected);assert.equal(player.paused,false);
+   assert.equal(s.players.length,1);
+   player.onplaying();assert(s.element('root').className.includes('has-video'));
+   assert(s.element('root').innerHTML.includes('reelPlayerSlot'));
+ }
+ const player=s.players.at(-1);player.currentTime=1.5;s.ctx.moveImage(1);
+ assert.equal(s.players.length,1);assert.equal(player.currentTime,1.5);assert.equal(player.paused,false);
+ // Error returns full photo and does not endlessly create new players.
+ player.onerror();assert(!s.element('root').className.includes('has-video'));assert(player.paused);
+ s.ctx.render();assert.equal(s.players.length,1);
+ s.ctx.screenOptions.videoEnabled=false;s.ctx.render();assert.equal(s.ctx.reelPlayer,null);
+ s.ctx.screenOptions.videoEnabled=true;s.ctx.render();assert.equal(s.players.length,2);
+ const second=s.players.at(-1);second.onplaying();assert(s.element('root').className.includes('has-video'));
+ s.ctx.data.videoUrl='';s.ctx.render();assert(!s.element('root').className.includes('has-video'));assert(second.paused);assert.equal(s.ctx.reelPlayer,null);
+ s.ctx.data.videoUrl=expected;s.ctx.render();assert.equal(s.players.length,3);
+ s.ctx.data.videoUrl='https://mzjcars.com/new.mp4';s.ctx.data.id='new';s.ctx.render();assert.equal(s.players.length,4);assert(s.players[2].paused);assert.equal(s.players[3].src,'https://mzjcars.com/new.mp4');
+ console.log('PASS scoped MP4 parsing, autoplay/mute/loop flags, five theme paths, independent carousel, failure/disable/missing-video fallback, and vehicle replacement');
 console.log('PASS all five theme render paths, specs, images, feature pages, colors, screen ID compatibility');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

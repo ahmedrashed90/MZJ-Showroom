@@ -16,8 +16,8 @@
     })();
   </script>
   <title>إدارة شاشات المعرض | MZJ Showroom</title>
-  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv72='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
-<script src="/themes.js?v=72"></script><link rel="stylesheet" href="/assets/fonts/fonts.css?v=72"></head>
+  <script>document.write('<link rel="stylesheet" href="/dashboard.css?mzjv73='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'">');</script>
+<script src="/themes.js?v=73"></script><link rel="stylesheet" href="/assets/fonts/fonts.css?v=73"></head>
 <body>
   <div id="login" class="login hidden">
     <div>
@@ -44,6 +44,11 @@
   <div class="workspace">
     <section class="panel controls">
       <div class="control-panel-head"><div><small>الشاشة المحددة</small><h2 id="selectedScreenTitle">A1</h2></div><span id="selectedScreenStatus" class="badge empty">فارغة</span></div>
+      <section class="video-control" aria-label="عرض فيديو السيارة">
+        <div class="video-control-head"><div class="video-control-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2" width="14" height="20" rx="3"/><path d="m8 8 5 4-5 4z"/><path d="M20 7v10"/></svg></div><div class="video-control-copy"><h3>عرض فيديو السيارة</h3><span id="videoAvailability" class="video-availability">لم يتم اختيار سيارة</span></div><label class="video-switch"><input id="videoEnabled" type="checkbox" onchange="changeVideoEnabled(this.checked)" aria-label="تفعيل عرض فيديو السيارة"><span aria-hidden="true"></span></label></div>
+        <p>تشغيل تلقائي متكرر بدون صوت. عند عدم توفر الفيديو تظهر الصور بكامل المساحة.</p>
+        <div class="video-control-actions"><span id="videoSavedState">التشغيل متوقف</span><button class="btn small primary" id="videoSaveCurrent" onclick="saveVideoSetting()">حفظ للشاشة</button><button class="btn small" id="videoSaveAll" onclick="saveVideoSetting(true)">تطبيق على الكل</button></div>
+      </section>
       <nav class="pane-tabs" aria-label="الإعدادات">
         <button data-tab="vehicle" aria-selected="false" onclick="showPane('vehicle')">السيارة والصور</button>
         <button data-tab="theme" aria-selected="true" onclick="showPane('theme')">الثيم</button>
@@ -181,7 +186,7 @@
     <section class="preview-column">
       <div class="panel preview-panel">
         <div class="preview-head"><div><h2>معاينة الشاشة <b id="previewScreenCode">A1</b></h2><small>معاينة مباشرة · اسحب العنصر لتحريكه، واسحب مقبض ↻ لتدويره</small></div><span id="previewDraftNotice" class="draft-badge hidden">تغييرات غير محفوظة</span></div>
-        <div class="preview-frame-wrap"><iframe id="screenPreview" title="معاينة شاشة العرض"></iframe></div>
+        <div class="preview-frame-wrap"><iframe id="screenPreview" allow="autoplay" title="معاينة شاشة العرض"></iframe></div>
         <div class="preview-footer"><button class="btn small" onclick="refreshPreviewFrame()">↻ تحديث المعاينة</button><button class="btn primary" onclick="openSelectedScreen()">فتح الشاشة المحفوظة ↗</button></div>
       </div>
             <section class="panel vehicle-inspector-panel premium-inspector-panel">
@@ -197,7 +202,7 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
   <script>
-    document.write('<script src="/firebase-config.js?mzjv72='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
+    document.write('<script src="/firebase-config.js?mzjv73='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');
   </script>
-<script>document.write('<script src="/dashboard.js?mzjv72='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');</script>
+<script>document.write('<script src="/dashboard.js?mzjv73='+encodeURIComponent(window.MZJ_PAGE_CACHE_BUSTER)+'"><\/script>');</script>
 </body></html>

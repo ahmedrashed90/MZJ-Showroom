@@ -43,6 +43,20 @@ h1,h2,p{margin:0}
 .photo #showroomCarImage{display:block;width:100%;height:auto;max-width:100%;max-height:100%;object-fit:contain;object-position:center;transform:none;filter:none;clip-path:none;border:0}
 .photo #showroomCarImage.hidden{display:none}
 .photo-empty{position:absolute;inset:0;display:grid;place-items:center;color:#686d70;font-size:28px;font-weight:700}
+/* Optional 9:16 reel: the left display splits only after real playback begins.
+   Original image and video content are contained, not cropped or stretched. */
+.photo-reel-label{display:none;color:var(--accent);font-size:26px;font-weight:800;text-align:center;line-height:36px}
+.reel-panel{left:665px;top:var(--photo-y);width:412px;height:var(--photo-h);border:1.5px solid var(--edge);border-radius:30px;background:linear-gradient(155deg,#fff,var(--wash));opacity:0;pointer-events:none;direction:rtl;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.reel-panel h2{font-size:26px;font-weight:800;line-height:36px;color:var(--accent)}
+#reelPlayerSlot{flex:1;min-height:0;min-width:0;width:100%;display:flex;align-items:center;justify-content:center}
+.car-reel{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border:0;background:transparent;max-width:100%;max-height:100%}
+.has-video .photo{width:631px;background:linear-gradient(155deg,#fff,var(--wash));border-color:var(--edge)}
+.has-video .photo-reel-label{display:block;margin-top:12px}
+.has-video .photo-image-area{inset:53px 12px 12px}
+.has-video .photo-empty{top:53px}
+.has-video .reel-panel{opacity:1}
+.has-video:not(.has-colors)>nav{width:631px}
+
 .identity-free{position:absolute;z-index:8;transform:translate(-50%,-50%);width:max-content;max-width:80%;display:flex;align-items:center;justify-content:center;direction:rtl;pointer-events:none}
 .identity-free img{display:block;max-width:100%;max-height:280px;height:auto;object-fit:contain}
 .identity-free .identity-caption{width:max-content;max-width:100%;text-align:center;overflow-wrap:anywhere;white-space:normal}
