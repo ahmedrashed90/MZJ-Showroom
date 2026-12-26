@@ -1,6 +1,6 @@
 {
-  "name": "mzj-showroom-light-design-v68-clean",
-  "version": "68.0.0",
+  "name": "mzj-showroom-five-themes",
+  "version": "69.0.0",
   "private": true,
   "main": "server.js",
   "scripts": {

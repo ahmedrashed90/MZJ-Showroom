@@ -1,32 +1,19 @@
-# MZJ Showroom Seasonal Design V68 LIGHT CLEAN
+# MZJ Showroom — 5 Themes (69.0.0)
 
-نسخة كاملة من مشروع MZJ Showroom مع الحفاظ على منطق البيانات والربط والشاشات، وإعادة بناء طبقة العرض الحالية مباشرة داخل ملفات المصدر بدون Override أو Patch فوق الإصدارات السابقة.
+نسخة مستقلة كاملة من سورس المعرض، تحتوي على خمسة تصاميم العرض الفاتحة:
+- pearl — اللؤلؤي
+- aqua — الأكوا الفاخر
+- sapphire — الأزرق الياقوتي
+- jade — اليشم الأخضر
+- newyear — اللؤلؤي 2027
 
-## التعديلات الرئيسية
+## إدارة الشاشات
+من الداش بورد اختر A1–A10، اختر التصميم من الصور المصغرة، واضبط حجم خط المواصفات وشعار المناسبة والكتابة والألوان والإطار وموضعهما. زر حفظ تصميم الشاشة يحفظ المظهر للشاشة المحددة فقط، ولا يغير ربط السيارة. زر حفظ وتطبيق على الشاشة يحفظ السيارة والصور المختارة ومظهر الشاشة المحددة معًا. المعاينة المباشرة تعرض الإعداد المحفوظ. تبقى إعدادات الشعار العام وحجم الخط العام متاحة.
 
-- الحفاظ على صور السيارة كاملة داخل Safe Gallery باستخدام `object-fit: contain` لجميع الصور الخارجية والداخلية والزوايا المختلفة.
-- إعادة بناء الجزء الخاص بالبيانات والمواصفات بتكوين بصري موحد وواضح بدل التوزيع المزدحم السابق.
-- عنوان السيارة والسعر والألوان في رأس منظم بمسافات ومحاذاة ثابتة.
-- المواصفات الرئيسية داخل إطار تصميم واحد مع أيقونات وفواصل داخلية واضحة، بدون بطاقات منفصلة لكل معلومة.
-- المواصفات الفنية في مساحة مستقلة منظمة مع تبويبات في المنتصف.
-- المواصفات الداخلية / الخارجية / الأمان أصبحت في شريط تبويبات مركزي واضح فوق منطقة المميزات.
-- المميزات تعرض 14 عنصرًا في الصفحة: 7 في العمود الأيمن + 7 في العمود الأيسر، مع Pagination للباقي.
-- استبدال التحكم الأفقي/الرأسي لمكان شعار المناسبة بقائمة منسدلة من 9 أماكن جاهزة داخل الصورة.
-- استبدال التحكم الأفقي/الرأسي لمكان الكتابة أسفل الشعار بقائمة منسدلة مستقلة من نفس 9 الأماكن.
-- الحفاظ على تحكم حجم الشعار، حجم النص، لون النص، لون إطار النص وسمك الإطار.
-- رقم اليوم الوطني يبقى قابلًا للتغيير ويتحرك مع مجموعة كتابة المناسبة.
-- جميع إعدادات هوية كل مناسبة تحفظ داخل `showroom_theme_settings/{themeId}` وتطبق على كل الشاشات.
-- الخط الأساسي: Tajawal.
-- الحفاظ على Firestore، استقلال A1/A2/...، جلب بيانات السيارات، الفلاتر، الصور، QR، الكاش، والتحديث التلقائي بدون تغيير في منطق العمل.
-
-
-## V68 LIGHT DESIGN (2026-11-11)
-
-- Adopted the approved warm-cream and deep-brown, high-contrast layout as the actual dynamic screen UI; not a static screenshot.
-- The same light foundation works for Ramadan, National Day, Founding Day, Eid Al-Fitr and Eid Al-Adha; seasonal colors remain subtle accents.
-- Preserved image containment, every available photo, both color catalogs, price, quick specs, technical tabs, all feature sections, QR links and Firestore data sources.
-- Unified the dark-brown footer across the whole viewport and added a live gallery-image counter.
-- On shorter landscape displays features paginate 10 per page (5 per column); on taller displays 14 per page (7 per column). No feature is discarded.
-- Caption and logo placement is kept in nine independent positions. Edge placements remain inside the gallery, and pale captions receive an automatic legibility outline in the display only.
-- Updated the theme thumbnails and identity previews in the dashboard to use corresponding bright surfaces.
-- Changes are made directly in the maintained source components (screen.css, screen.js, dashboard.css, dashboard.html); no layered override file was introduced.
+## البيانات والتوافق
+- Firestore وواجهات API للاستوك والسيارة والصور وتصدير PDF كما كانت، دون ترحيل أو حذف وثائق قاعدة البيانات. إعداد الشاشة يحفظ في `showroom_screens/{screenCode}` في `themeId` و`screenIdentity` باستخدام merge.
+- الثيمات السابقة لا تظهر في القائمة ولا يطبقها العرض الجديد. أي شاشة تحمل قيمة قديمة تستخدم اللؤلؤي افتراضيًا حتى يتم تخصيصها. وثائق إعداد الثيمات السابقة العالمية تبقى محفوظة في قاعدة البيانات، ولا تستخدم في تصميم الشاشة الجديد.
+- خط Tajawal محلي. تصميم أفقي 1920×1080 يتكيف مع مساحة شاشة العرض. الصورة الأصلية تظهر على اليسار دون تبديلها، مع احتواء الصورة افتراضيًا وتكبير متحفظ للصور ذات الهوامش الفاتحة المنتظمة فقط، دون تعديل ملف الصورة. عند تعذر تحليل الصورة تبقى كاملة.
+- الحفاظ على تدوير الصور، اختيار الصور واللون، السعر، QR، الألوان الداخلية والخارجية، المواصفات الفنية والمميزات وصفحاتها والتحديث التلقائي.
+- النشر: بنفس مشروع Vercel وإعدادات Firebase الحالية. محليًا: npm install ثم npm start. /dashboard و/screen?id=A6 و/export تعمل بالمسارات الحالية.
+- اختبارات JavaScript محلية بمحاكاة Firestore؛ لم تجرِ كتابة أو تغيير في قاعدة البيانات الحية أثناء التطوير.
